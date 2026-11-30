@@ -10,7 +10,7 @@
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl">
-    <form method="POST" action="{{ route('admin.integrations.update') }}" class="lg:col-span-2 space-y-6">
+    <form method="POST" action="{{ route('admin.integrations.update') }}" enctype="multipart/form-data" class="lg:col-span-2 space-y-6">
         @csrf
 
         <!-- SEO Settings -->

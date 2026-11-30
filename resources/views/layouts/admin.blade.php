@@ -18,15 +18,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     @stack('head')
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex" @if($__dBg) style="background-image: linear-gradient(rgba(248,250,252,0.90), rgba(248,250,252,0.94)), url('{{ $__dBg }}'); background-size: cover; background-attachment: fixed;" @endif>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex overflow-x-hidden" @if($__dBg) style="background-image: linear-gradient(rgba(248,250,252,0.90), rgba(248,250,252,0.94)), url('{{ $__dBg }}'); background-size: cover; background-attachment: fixed;" @endif>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
     <!-- Sidebar -->
-    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm">
-        <div class="p-5 border-b border-slate-200 flex items-center gap-3">
-            <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="w-10 h-10 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200 shrink-0">
-            <div class="min-w-0">
-                <div class="font-bold text-slate-900 leading-tight truncate">{{ $__brandName }}</div>
-                <div class="text-[11px] text-slate-500 truncate">{{ $__brandSub }}</div>
-            </div>
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-lg lg:shadow-sm transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
+        <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between lg:justify-center shrink-0">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center">
+                <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-10 max-w-[160px] object-contain">
+            </a>
+            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
 
         <nav class="flex-1 p-3 space-y-1 text-sm">
@@ -74,14 +80,21 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="h-16 bg-white/85 backdrop-blur border-b border-slate-200 px-6 flex items-center justify-between">
-            <h1 class="text-lg font-semibold text-slate-900">@yield('header', 'Dashboard')</h1>
-            <div class="flex items-center gap-3">
+        <header class="min-h-16 bg-white/85 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSidebar(true)" aria-label="Open navigation" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">@yield('header', 'Dashboard')</h1>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                 @yield('header-actions')
             </div>
         </header>
 
-        <main class="flex-1 p-6 overflow-y-auto">
+        <main class="flex-1 p-4 sm:p-6 overflow-y-auto overflow-x-hidden">
             @if(session('success'))
                 <div class="mb-5 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
                     {{ session('success') }}
@@ -102,6 +115,15 @@
         </main>
     </div>
 
+    <script>
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.toggle('-translate-x-full', !open);
+            backdrop.classList.toggle('hidden', !open);
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>
