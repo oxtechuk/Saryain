@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact â€” Syrian Solution A2Z Electrical</title>
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Figtree:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-page="contact">
+  <div id="site-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/" data-icon="home" aria-label="Home"></a>
+      <a href="/" data-i18n="nav.home"></a><span class="sep">/</span>
+      <span class="current" data-i18n="nav.contact"></span>
+    </nav>
+
+    <header class="page-head">
+      <h1 class="underline" data-i18n="contact.title"></h1>
+      <p class="lead" data-i18n="contact.lead"></p>
+    </header>
+
+    <div class="contact-grid">
+      <!-- Info -->
+      <div>
+        <h2 class="underline reveal" data-i18n="contact.getInTouch"></h2>
+        <div class="card info-list reveal">
+          <div class="info-item" data-icon="phone"><span class="bar"></span><div><small data-i18n="contact.phone"></small><span id="infoPhone"></span></div></div>
+          <div class="info-item" data-icon="mail"><span class="bar"></span><div><small data-i18n="contact.email"></small><span id="infoEmail"></span></div></div>
+          <div class="info-item" data-icon="pin"><span class="bar"></span><div><small data-i18n="contact.location"></small><span id="infoLocation"></span></div></div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="card form-card reveal" id="formCard">
+        <h2 class="underline" data-i18n="contact.enquiry"></h2>
+        <form id="enquiryForm" novalidate>
+          <div class="field">
+            <label for="f-name"><span data-i18n="form.name"></span> *</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" data-i18n-ph="form.name.ph" required>
+            <div class="err"></div>
+          </div>
+          <div class="field">
+            <label for="f-phone"><span data-i18n="form.phone"></span> *</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" data-i18n-ph="form.phone.ph" required>
+            <div class="err"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><span data-icon="send"></span><span data-i18n="form.send"></span></button>
+        </form>
+        <div class="form-success" role="status">
+          <span data-icon="checkCircle"></span>
+          <h3 data-i18n="form.success.title"></h3>
+          <p data-i18n="form.success.text"></p>
+          <br>
+          <button type="button" class="btn btn-outline" id="sendAnother" data-i18n="form.success.again"></button>
+        </div>
+      </div>
+
+      <!-- Full-width Map -->
+      <div class="card contact-map reveal">
+        <div class="map-box"><div id="contactMap"></div></div>
+        <div class="foot"><a class="btn btn-outline" id="openMaps" target="_blank" rel="noopener"><span data-i18n="project.openMaps"></span><span data-icon="arrowUpRight"></span></a></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>
+

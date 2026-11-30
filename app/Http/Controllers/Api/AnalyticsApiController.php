@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Project;
+use App\Models\TrafficEvent;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class AnalyticsApiController extends Controller
+{
+    public function track(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'event_type' => ['nullable', 'string', 'in:pageview,project_view,enquiry,custom'],
+            'path' => ['required', 'string', 'max:500'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'project_slug' => ['nullable', 'string', 'max:200'],
+            'session_id' => ['nullable', 'string', 'max:100'],
+            'referrer' => ['nullable', 'string', 'max:500'],
+            'utm_source' => ['nullable', 'string', 'max:120'],
+            'utm_medium' => ['nullable', 'string', 'max:120'],
+            'utm_campaign' => ['nullable', 'string', 'max:120'],
+            'lang' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $projectId = $validated['project_id'] ?? null;
+        if (! $projectId && ! empty($validated['project_slug'])) {
+            $projectId = Project::query()->where('slug', $validated['project_slug'])->value('id');
+        }
+
+        $ua = (string) $request->userAgent();
+        $sessionId = $validated['session_id'] ?? $request->header('X-Session-Id') ?? Str::uuid()->toString();
+        $visitorHash = hash('sha256', ($request->ip() ?? '0.0.0.0') . '|' . $ua);
+
+        $event = TrafficEvent::create([
+            'event_type' => $validated['event_type'] ?? ($projectId ? 'project_view' : 'pageview'),
+            'path' => $validated['path'],
+            'project_id' => $projectId,
+            'session_id' => $sessionId,
+            'visitor_hash' => $visitorHash,
+            'referrer' => $validated['referrer'] ?? $request->headers->get('referer'),
+            'utm_source' => $validated['utm_source'] ?? null,
+            'utm_medium' => $validated['utm_medium'] ?? null,
+            'utm_campaign' => $validated['utm_campaign'] ?? null,
+            'device_type' => $this->detectDevice($ua),
+            'browser' => $this->detectBrowser($ua),
+            'os' => $this->detectOs($ua),
+            'lang' => $validated['lang'] ?? 'en',
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'event_id' => $event->id,
+        ], 201);
+    }
+
+    protected function detectDevice(string $ua): string
+    {
+        $lower = strtolower($ua);
+        if (str_contains($lower, 'ipad') || str_contains($lower, 'tablet')) {
+            return 'tablet';
+        }
+        if (str_contains($lower, 'mobile') || str_contains($lower, 'android') || str_contains($lower, 'iphone')) {
+            return 'mobile';
+        }
+        return 'desktop';
+    }
+
+    protected function detectBrowser(string $ua): string
+    {
+        if (str_contains($ua, 'Edg')) return 'Edge';
+        if (str_contains($ua, 'Chrome')) return 'Chrome';
+        if (str_contains($ua, 'Firefox')) return 'Firefox';
+        if (str_contains($ua, 'Safari')) return 'Safari';
+        return 'Other';
+    }
+
+    protected function detectOs(string $ua): string
+    {
+        if (str_contains($ua, 'Windows')) return 'Windows';
+        if (str_contains($ua, 'Mac OS')) return 'macOS';
+        if (str_contains($ua, 'Android')) return 'Android';
+        if (str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) return 'iOS';
+        if (str_contains($ua, 'Linux')) return 'Linux';
+        return 'Other';
+    }
+}
