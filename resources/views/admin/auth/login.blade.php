@@ -15,8 +15,8 @@
     @if($__fav)<link rel="icon" href="{{ $__fav }}">@endif
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/50 text-slate-900 flex items-center justify-center p-4 antialiased"
-      @if($__dBg) style="background-image: linear-gradient(rgba(248,250,252,0.84), rgba(248,250,252,0.94)), url('{{ $__dBg }}'); background-size: cover; background-position: center;" @endif>
+<body class="min-h-screen {{ $__dBg ? 'bg-slate-900' : 'bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/50' }} text-slate-900 flex items-center justify-center p-4 antialiased"
+      @if($__dBg) style="background-image: url('{{ $__dBg }}'); background-size: cover; background-position: center; background-repeat: no-repeat;" @endif>
     <div class="w-full max-w-md">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-8 sm:p-9 shadow-xl shadow-slate-200/60">
             <div class="flex flex-col items-center text-center mb-8">
