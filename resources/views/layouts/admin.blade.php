@@ -23,12 +23,12 @@
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
     <!-- Sidebar -->
-    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-lg lg:shadow-sm transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
-        <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between lg:justify-center shrink-0">
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-[#13192c] via-[#1b2238] to-[#111626] text-slate-200 border-r border-slate-800/80 flex flex-col shrink-0 shadow-xl transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
+        <div class="h-16 px-4 border-b border-white/10 flex items-center justify-between lg:justify-center shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center w-full">
                 <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-11 max-w-[205px] w-auto object-contain">
             </a>
-            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -51,8 +51,8 @@
             @foreach($nav as $item)
                 @php $active = request()->routeIs($item['match']); @endphp
                 <a href="{{ route($item['route']) }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ $active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
-                    <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-emerald-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ $active ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold shadow-xs' : 'text-slate-300 hover:text-white hover:bg-white/10 border border-transparent' }}">
+                    <svg class="w-5 h-5 shrink-0 transition {{ $active ? 'text-emerald-400' : 'text-slate-400 group-hover:text-emerald-300' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
                     </svg>
                     <span>{{ $item['label'] }}</span>
@@ -60,18 +60,18 @@
             @endforeach
         </nav>
 
-        <div class="p-4 border-t border-slate-200 text-xs text-slate-500 space-y-2">
+        <div class="p-4 border-t border-white/10 text-xs text-slate-400 space-y-2">
             <div class="flex items-center justify-between">
                 <span>Live Website</span>
-                <a href="{{ route('home') }}" target="_blank" class="text-sky-600 hover:underline font-medium">Open Site ↗</a>
+                <a href="{{ route('home') }}" target="_blank" class="text-sky-300 hover:text-sky-200 hover:underline font-medium">Open Site ↗</a>
             </div>
             <div class="flex items-center justify-between">
                 <span>REST API</span>
-                <a href="{{ url('/api/projects') }}" target="_blank" class="text-emerald-600 hover:underline font-medium">/api/projects ↗</a>
+                <a href="{{ url('/api/projects') }}" target="_blank" class="text-emerald-300 hover:text-emerald-200 hover:underline font-medium">/api/projects ↗</a>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="w-full mt-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+                <button type="submit" class="w-full mt-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-slate-100 border border-white/10 text-xs font-medium transition">
                     Sign out ({{ auth()->user()->name ?? 'Admin' }})
                 </button>
             </form>

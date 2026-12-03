@@ -87,7 +87,7 @@
                 Meta CAPI: {{ $integrationsStatus['meta_capi'] ? 'Active' : 'Inactive' }}
             </span>
         </div>
-        <a href="{{ route('admin.integrations.index') }}" class="text-xs text-emerald-600 hover:underline">Configure â†’</a>
+        <a href="{{ route('admin.integrations.index') }}" class="text-xs text-emerald-600 hover:underline">Configure &rarr;</a>
     </div>
 
     <!-- Charts Row -->
@@ -95,7 +95,7 @@
         <div class="lg:col-span-2 bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Traffic Overview (Last 14 Days)</h2>
-                <a href="{{ route('admin.analytics.index') }}" class="text-xs text-emerald-600 hover:underline">Full Analytics â†’</a>
+                <a href="{{ route('admin.analytics.index') }}" class="text-xs text-emerald-600 hover:underline">Full Analytics &rarr;</a>
             </div>
             <canvas id="trafficChart" height="110"></canvas>
         </div>
@@ -111,14 +111,14 @@
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Top Viewed Projects</h2>
-                <a href="{{ route('admin.projects.index') }}" class="text-xs text-emerald-600 hover:underline">All Projects â†’</a>
+                <a href="{{ route('admin.projects.index') }}" class="text-xs text-emerald-600 hover:underline">All Projects &rarr;</a>
             </div>
             <div class="space-y-3">
                 @forelse($topProjects as $project)
                     <div class="flex items-center justify-between py-2 border-b border-slate-200 last:border-0">
                         <div>
                             <div class="text-sm font-medium text-slate-900">{{ $project->title['en'] ?? $project->slug }}</div>
-                            <div class="text-xs text-slate-500">{{ ucfirst($project->category) }} â€¢ {{ $project->city['en'] ?? '' }}</div>
+                            <div class="text-xs text-slate-500">{{ ucfirst($project->category) }} &bull; {{ $project->city['en'] ?? '' }}</div>
                         </div>
                         <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">{{ $project->views_count }} views</span>
                     </div>
@@ -131,14 +131,14 @@
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Recent Enquiries</h2>
-                <a href="{{ route('admin.enquiries.index') }}" class="text-xs text-emerald-600 hover:underline">Inbox â†’</a>
+                <a href="{{ route('admin.enquiries.index') }}" class="text-xs text-emerald-600 hover:underline">Inbox &rarr;</a>
             </div>
             <div class="space-y-3">
                 @forelse($recentEnquiries as $enquiry)
                     <div class="flex items-center justify-between py-2 border-b border-slate-200 last:border-0">
                         <div>
                             <div class="text-sm font-medium text-slate-900">{{ $enquiry->name }}</div>
-                            <div class="text-xs text-slate-500">{{ $enquiry->email }} â€¢ {{ ucfirst($enquiry->service ?? 'general') }}</div>
+                            <div class="text-xs text-slate-500">{{ $enquiry->email }} &bull; {{ ucfirst($enquiry->service ?? 'general') }}</div>
                         </div>
                         <span class="text-xs px-2 py-0.5 rounded-full {{ $enquiry->status === 'new' ? 'bg-amber-500/20 text-amber-700' : 'bg-slate-100 text-slate-600' }}">
                             {{ ucfirst($enquiry->status) }}
