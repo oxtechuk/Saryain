@@ -33,6 +33,7 @@ class SiteConfigApiController extends Controller
                     'brand_sub' => $settings['brand_sub'] ?? 'A2Z ELECTRICAL',
                     'tagline' => $settings['site_tagline'] ?? 'Projects & Portfolio Showcase',
                     'logo_url' => Project::resolveMediaUrl($settings['logo_url'] ?? null),
+                    'logo_full_width' => ! empty($settings['logo_url']) && (($settings['logo_full_width'] ?? '1') !== '0'),
                     'hero_bg' => Project::resolveMediaUrl($settings['hero_bg'] ?? null),
                     'cta_bg' => Project::resolveMediaUrl($settings['cta_bg'] ?? null),
                     'about_image' => Project::resolveMediaUrl($settings['about_image'] ?? null),

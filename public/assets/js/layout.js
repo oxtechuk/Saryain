@@ -73,19 +73,26 @@ function statusBadge(p) {
 const done = p.status !== "ongoing";
 return `<span class="badge ${done ? "" : "ongoing"}">${icon(done ? "check" : "clock")} ${esc(t(done ? "status.completed" : "status.ongoing"))}</span>`;
 }
+function brandInner(b, brandName, brandSub, logoUrl, forceText = false) {
+if (b.logo_full_width && logoUrl && logoUrl !== "assets/img/logo.svg") {
+return `<img src="${esc(logoUrl)}" alt="${esc(brandName)}" class="brand-logo-full" decoding="async">`;
+}
+return `<img src="${esc(logoUrl)}" alt="" width="62" height="62">
+<span class="brand-text"${forceText ? ' style="display:flex"' : ""}><span class="brand-name">${esc(brandName)}</span><span class="brand-sub">${esc(brandSub)}</span></span>`;
+}
 function header(page) {
 const b = window.APP_CONFIG.branding || {};
 const brandName = I18N.lang === "ar" ? (b.name_ar || b.name || "Syrian Solution") : (b.name || "Syrian Solution");
 const brandSub = b.sub || "A2Z ELECTRICAL";
 const logoUrl = b.logo_url || "assets/img/logo.svg";
+const isFullLogo = Boolean(b.logo_full_width && logoUrl && logoUrl !== "assets/img/logo.svg");
 const a = (slug, key, id) => `<a href="${pageUrl(slug)}" class="${page === id ? "active" : ""}">${esc(t(key))}</a>`;
 const svcLinks = window.SERVICES.map(s => `<a href="${pageUrl("projects", `?cat=${encodeURIComponent(s.id)}`)}">${icon(s.icon)} ${esc(svcTitle(s))}</a>`).join("");
 return `
 <header class="site-header">
 <div class="container header-inner">
-<a class="brand" href="${pageUrl("index")}" aria-label="${esc(t("nav.home"))}">
-<img src="${esc(logoUrl)}" alt="" width="62" height="62">
-<span class="brand-text"><span class="brand-name">${esc(brandName)}</span><span class="brand-sub">${esc(brandSub)}</span></span>
+<a class="brand${isFullLogo ? " brand-full" : ""}" href="${pageUrl("index")}" aria-label="${esc(t("nav.home"))}">
+${brandInner(b, brandName, brandSub, logoUrl)}
 </a>
 <span class="vsep"></span>
 <nav class="main-nav" id="mainNav">
@@ -113,12 +120,12 @@ const b = window.APP_CONFIG.branding || {};
 const brandName = I18N.lang === "ar" ? (b.name_ar || b.name || "Syrian Solution") : (b.name || "Syrian Solution");
 const brandSub = b.sub || "A2Z ELECTRICAL";
 const logoUrl = b.logo_url || "assets/img/logo.svg";
+const isFullLogo = Boolean(b.logo_full_width && logoUrl && logoUrl !== "assets/img/logo.svg");
 return `
 <footer class="site-footer">
 <div class="container footer-grid">
-<a class="brand footer-brand" href="${pageUrl("index")}">
-<img src="${esc(logoUrl)}" alt="" width="62" height="62">
-<span class="brand-text" style="display:flex"><span class="brand-name">${esc(brandName)}</span><span class="brand-sub">${esc(brandSub)}</span></span>
+<a class="brand footer-brand${isFullLogo ? " brand-full" : ""}" href="${pageUrl("index")}">
+${brandInner(b, brandName, brandSub, logoUrl, true)}
 </a>
 <span class="vsep"></span>
 <div class="footer-col"><h4>${esc(t("nav.services"))}</h4>

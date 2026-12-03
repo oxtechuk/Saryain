@@ -5,9 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
         $__fav = \App\Models\Project::resolveMediaUrl(\App\Models\SiteSetting::getValue('favicon_url'));
-        $__clientLogo = \App\Models\Project::resolveMediaUrl(\App\Models\SiteSetting::getValue('dashboard_logo'))
-            ?: \App\Models\Project::resolveMediaUrl(\App\Models\SiteSetting::getValue('logo_url'))
+        $__rawDashLogo = \App\Models\SiteSetting::getValue('dashboard_logo');
+        $__rawSiteLogo = \App\Models\SiteSetting::getValue('logo_url');
+        $__clientLogo = \App\Models\Project::resolveMediaUrl($__rawDashLogo)
+            ?: \App\Models\Project::resolveMediaUrl($__rawSiteLogo)
             ?: asset('assets/img/logo.svg');
+        $__isFullLogo = (! empty($__rawDashLogo) || ! empty($__rawSiteLogo))
+            && (\App\Models\SiteSetting::getValue('logo_full_width', '1') !== '0');
         $__brandName = \App\Models\SiteSetting::getValue('site_name', 'Syrian Solution');
         $__dBg = \App\Models\Project::resolveMediaUrl(\App\Models\SiteSetting::getValue('dashboard_bg'));
     @endphp
@@ -20,10 +24,16 @@
     <div class="w-full max-w-md">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-8 sm:p-9 shadow-xl shadow-slate-200/60">
             <div class="flex flex-col items-center text-center mb-8">
-                <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200/80 p-2 flex items-center justify-center shadow-sm mb-4">
-                    <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="w-full h-full object-contain">
-                </div>
-                <h1 class="text-xl font-bold tracking-tight text-slate-900">{{ $__brandName }}</h1>
+                @if($__isFullLogo)
+                    <div class="mb-3 flex items-center justify-center">
+                        <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="max-h-16 max-w-[260px] w-auto object-contain">
+                    </div>
+                @else
+                    <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200/80 p-2 flex items-center justify-center shadow-sm mb-4">
+                        <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="w-full h-full object-contain">
+                    </div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900">{{ $__brandName }}</h1>
+                @endif
             </div>
 
         @if($errors->any())

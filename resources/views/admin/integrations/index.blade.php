@@ -46,7 +46,26 @@
 
         <!-- Favicon & Dashboard Appearance -->
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-3">Favicon &amp; Dashboard Branding (Logo / Background)</h2>
+            <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-3">Logos, Favicon &amp; Dashboard Branding</h2>
+            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-800">Full Horizontal Logo — Website &amp; Dashboard (لوجو كامل عرضي للموقع والداشبورد)</label>
+                        <p class="text-[11px] text-slate-500">PNG, SVG, or WebP with transparent background recommended. Used automatically in Header, Footer, Dashboard Sidebar &amp; Login.</p>
+                    </div>
+                    @if(!empty($settings['logo_url']))
+                        <img src="{{ \App\Models\Project::resolveMediaUrl($settings['logo_url']) }}" alt="Site Logo" class="h-12 max-w-[220px] w-auto rounded bg-white p-1.5 object-contain border border-slate-200 shadow-xs">
+                    @endif
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input type="text" name="logo_url" value="{{ old('logo_url', $settings['logo_url'] ?? '') }}" placeholder="Upload below or paste URL..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900">
+                    <input type="file" name="logo_file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" class="w-full text-xs text-slate-600">
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                    <input type="checkbox" name="logo_full_width" value="1" @checked(old('logo_full_width', ($settings['logo_full_width'] ?? '1')) != '0') class="rounded border-slate-300 text-emerald-600">
+                    <span>Display as Full Horizontal Logo (hide brand text beside logo in header &amp; footer — عرض كلوجو عرضي كامل بدون نص)</span>
+                </label>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs text-slate-500 mb-1">Site Favicon (.ico / .png / .svg)</label>
@@ -57,11 +76,11 @@
                     @endif
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-500 mb-1">Dashboard Logo</label>
-                    <input type="text" name="dashboard_logo" value="{{ old('dashboard_logo', $settings['dashboard_logo'] ?? '') }}" placeholder="URL or upload" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 mb-1.5">
-                    <input type="file" name="dashboard_logo_file" accept="image/*" class="w-full text-xs text-slate-500">
+                    <label class="block text-xs text-slate-500 mb-1">Dashboard Logo Override (optional — defaults to main logo)</label>
+                    <input type="text" name="dashboard_logo" value="{{ old('dashboard_logo', $settings['dashboard_logo'] ?? '') }}" placeholder="Leave empty to use horizontal logo" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 mb-1.5">
+                    <input type="file" name="dashboard_logo_file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" class="w-full text-xs text-slate-500">
                     @if(!empty($settings['dashboard_logo']))
-                        <img src="{{ \App\Models\Project::resolveMediaUrl($settings['dashboard_logo']) }}" class="mt-2 h-10 rounded object-contain bg-slate-50 p-1 border border-slate-300">
+                        <img src="{{ \App\Models\Project::resolveMediaUrl($settings['dashboard_logo']) }}" class="mt-2 h-10 max-w-[180px] w-auto rounded object-contain bg-slate-50 p-1 border border-slate-300">
                     @endif
                 </div>
                 <div>
@@ -209,11 +228,6 @@
                     <label class="block text-xs text-slate-500 mb-1">About Page Image (URL or Upload)</label>
                     <input type="text" name="about_image" value="{{ old('about_image', $settings['about_image'] ?? '') }}" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 mb-1.5">
                     <input type="file" name="about_image_file" accept="image/*" class="w-full text-xs text-slate-500">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-500 mb-1">Custom Logo (URL or Upload)</label>
-                    <input type="text" name="logo_url" value="{{ old('logo_url', $settings['logo_url'] ?? '') }}" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 mb-1.5">
-                    <input type="file" name="logo_file" accept="image/*" class="w-full text-xs text-slate-500">
                 </div>
             </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\PerformanceOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -42,17 +43,18 @@ class IntegrationController extends Controller
             'about_text_en' => ['nullable', 'string', 'max:2000'],
             'about_text_ar' => ['nullable', 'string', 'max:2000'],
             'logo_url' => ['nullable', 'string', 'max:500'],
+            'logo_full_width' => ['nullable', 'boolean'],
             'hero_bg' => ['nullable', 'string', 'max:500'],
             'cta_bg' => ['nullable', 'string', 'max:500'],
             'about_image' => ['nullable', 'string', 'max:500'],
-            'logo_file' => ['nullable', 'image', 'max:4096'],
+            'logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg,gif', 'max:4096'],
             'hero_bg_file' => ['nullable', 'image', 'max:8192'],
             'cta_bg_file' => ['nullable', 'image', 'max:8192'],
             'about_image_file' => ['nullable', 'image', 'max:8192'],
             'favicon_url' => ['nullable', 'string', 'max:500'],
             'favicon_file' => ['nullable', 'file', 'mimes:ico,png,svg,webp,jpg,jpeg', 'max:2048'],
             'dashboard_logo' => ['nullable', 'string', 'max:500'],
-            'dashboard_logo_file' => ['nullable', 'image', 'max:4096'],
+            'dashboard_logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg,gif', 'max:4096'],
             'dashboard_bg' => ['nullable', 'string', 'max:500'],
             'dashboard_bg_file' => ['nullable', 'image', 'max:8192'],
             'seo_title' => ['nullable', 'string', 'max:180'],
@@ -68,6 +70,8 @@ class IntegrationController extends Controller
             'meta_test_event_code' => ['nullable', 'string', 'max:60'],
         ]);
 
+        $optimizer = app(PerformanceOptimizer::class);
+
         foreach ([
             'logo_file' => 'logo_url',
             'hero_bg_file' => 'hero_bg',
@@ -81,9 +85,15 @@ class IntegrationController extends Controller
             if ($request->hasFile($fileField)) {
                 $file = $request->file($fileField);
                 $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
-                $validated[$settingKey] = $file->storeAs('site', Str::uuid() . '.' . $ext, 'public');
+                $storedPath = $file->storeAs('site', Str::uuid().'.'.$ext, 'public');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $optimizer->compressImageFile(storage_path('app/public/'.$storedPath));
+                }
+                $validated[$settingKey] = $storedPath;
             }
         }
+
+        $validated['logo_full_width'] = $request->boolean('logo_full_width') ? '1' : '0';
 
         $groups = [
             'site_name' => 'general',
@@ -107,6 +117,7 @@ class IntegrationController extends Controller
             'about_text_en' => 'content',
             'about_text_ar' => 'content',
             'logo_url' => 'branding',
+            'logo_full_width' => 'branding',
             'hero_bg' => 'branding',
             'cta_bg' => 'branding',
             'about_image' => 'branding',

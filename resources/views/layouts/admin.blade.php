@@ -25,8 +25,8 @@
     <!-- Sidebar -->
     <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-lg lg:shadow-sm transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
         <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between lg:justify-center shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center">
-                <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-10 max-w-[160px] object-contain">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center w-full">
+                <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-11 max-w-[205px] w-auto object-contain">
             </a>
             <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
