@@ -217,20 +217,24 @@ function close() { el.classList.remove("open"); document.body.style.overflow = "
 return { bind(list, alt) { imgs = list; if (!el) build(); el.querySelector("img").alt = alt; }, open };
 })();
 function contact() {
-const c = APP_CONFIG.company;
-$("#infoPhone").innerHTML = `<a href="tel:${esc(c.phone.replace(/\s/g, ""))}" dir="ltr">${esc(c.phone)}</a>`;
-$("#infoEmail").innerHTML = `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`;
-$("#infoLocation").textContent = pick(c.location);
-$("#openMaps").href = mapsUrl(c.lat, c.lng);
-ProjectMap.single($("#contactMap"), c.lat, c.lng, pick(c.location), 8);
-const sel = $("#f-service");
-sel.insertAdjacentHTML("beforeend",
-SERVICES.map(s => `<option value="${s.id}">${esc(t(s.titleKey))}</option>`).join("") +
-`<option value="other">${esc(t("form.service.other"))}</option>`);
-const pre = qs("service");
-if (pre) sel.value = pre;
+const c = APP_CONFIG.company || {};
+const phone = c.phone || "";
+const email = c.email || "";
+if ($("#infoPhone")) $("#infoPhone").innerHTML = phone ? `<a href="tel:${esc(phone.replace(/\s/g, ""))}" dir="ltr">${esc(phone)}</a>` : "";
+if ($("#infoEmail")) $("#infoEmail").innerHTML = email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : "";
+if ($("#infoLocation")) $("#infoLocation").textContent = pick(c.location);
+if ($("#openMaps")) $("#openMaps").href = mapsUrl(c.lat, c.lng);
 const form = $("#enquiryForm");
 const card = $("#formCard");
+if (form && card) {
+const pre = qs("service");
+const sel = $("#f-service");
+if (sel) {
+sel.insertAdjacentHTML("beforeend",
+SERVICES.map(s => `<option value="${esc(s.id)}">${esc(svcTitle(s))}</option>`).join("") +
+`<option value="other">${esc(t("form.service.other"))}</option>`);
+if (pre) sel.value = pre;
+}
 const btn = form.querySelector("button[type=submit]");
 const rules = {
 name: v => v.trim().length >= 2 || "form.required",
@@ -238,29 +242,36 @@ phone: v => !v.trim() ? "form.required" : (/^\+?[\d\s\-()]{7,20}$/.test(v.trim()
 };
 function check(field) {
 const input = form.elements[field];
+if (!input) return true;
 const res = rules[field](input.value);
 const wrap = input.closest(".field");
+if (wrap) {
 wrap.classList.toggle("invalid", res !== true);
-if (res !== true) wrap.querySelector(".err").textContent = t(res);
+const errEl = wrap.querySelector(".err");
+if (res !== true && errEl) errEl.textContent = t(res);
+}
 return res === true;
 }
 Object.keys(rules).forEach(f => {
-form.elements[f].addEventListener("blur", () => check(f));
-form.elements[f].addEventListener("input", () => { if (form.elements[f].closest(".field").classList.contains("invalid")) check(f); });
+const input = form.elements[f];
+if (!input) return;
+input.addEventListener("blur", () => check(f));
+input.addEventListener("input", () => { if (input.closest(".field")?.classList.contains("invalid")) check(f); });
 });
 form.addEventListener("submit", async e => {
 e.preventDefault();
 const ok = Object.keys(rules).map(check).every(Boolean);
-if (!ok) { form.querySelector(".invalid input, .invalid select, .invalid textarea").focus(); return; }
+if (!ok) { form.querySelector(".invalid input, .invalid select, .invalid textarea")?.focus(); return; }
 const payload = Object.fromEntries(new FormData(form).entries());
 payload.lang = I18N.lang;
+if (pre && !payload.service) payload.service = pre;
 const label = btn.innerHTML;
 btn.disabled = true;
 btn.innerHTML = esc(t("form.sending"));
 try {
 await API.sendEnquiry(payload);
-if (window.fbq) window.fbq("track", "Lead", { content_name: payload.service });
-if (window.gtag) window.gtag("event", "generate_lead", { event_category: payload.service });
+if (window.fbq) window.fbq("track", "Lead", { content_name: payload.service || "callback" });
+if (window.gtag) window.gtag("event", "generate_lead", { event_category: payload.service || "callback" });
 card.classList.add("sent");
 form.reset();
 } catch (err) {
@@ -271,7 +282,15 @@ btn.disabled = false;
 btn.innerHTML = label;
 }
 });
-$("#sendAnother").addEventListener("click", () => card.classList.remove("sent"));
+$("#sendAnother")?.addEventListener("click", () => card.classList.remove("sent"));
+}
+try {
+if ($("#contactMap") && window.ProjectMap) {
+ProjectMap.single($("#contactMap"), c.lat, c.lng, pick(c.location), 8);
+}
+} catch (err) {
+console.warn("Contact map init skipped:", err);
+}
 }
 function about() {
 const b = APP_CONFIG.branding || {};
