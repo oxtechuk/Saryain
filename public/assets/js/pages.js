@@ -128,21 +128,21 @@ ${shown.map((src, i) => `<button type="button" data-i="${i}" aria-label="${esc(t
 </div>
 </section>
 ${(p.videos && p.videos.length) ? `
-<section style="padding-top:40px">
+<section class="pd-videos" style="padding-top:44px">
 <div class="section-head">
-<h2 class="section-title">${I18N.lang === "ar" ? "فيديوهات المشروع" : "Project Videos"}</h2>
+<h2 class="section-title" style="display:flex;align-items:center;gap:20px">${I18N.lang === "ar" ? "فيديوهات المشروع" : "Project Videos"} <span style="width:80px;height:3px;background:var(--green-dark);border-radius:3px"></span></h2>
 </div>
-<div class="projects-grid reveal">
+<div class="project-videos reveal">
 ${p.videos.map(v => {
 const url = typeof v === "string" ? v : v.url;
 const vTitle = (typeof v === "object" && v.title) ? v.title : title;
 const isUpload = (typeof v === "string") || v.type === "upload";
 if (isUpload) {
-return `<div class="card" style="padding:12px"><video controls preload="metadata" playsinline style="width:100%;border-radius:10px;max-height:280px;background:#000"><source src="${esc(url)}"></video>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
+return `<div class="card video-card"><div class="video-frame"><video controls preload="metadata" playsinline><source src="${esc(url)}"></video></div>${vTitle ? `<div class="video-caption">${esc(vTitle)}</div>` : ""}</div>`;
 }
 const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
 const embedUrl = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}` : url;
-return `<div class="card" style="padding:12px"><iframe loading="lazy" src="${esc(embedUrl)}" style="width:100%;height:260px;border:0;border-radius:10px" allowfullscreen></iframe>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
+return `<div class="card video-card"><div class="video-frame video-embed"><iframe loading="lazy" src="${esc(embedUrl)}" allowfullscreen></iframe></div>${vTitle ? `<div class="video-caption">${esc(vTitle)}</div>` : ""}</div>`;
 }).join("")}
 </div>
 </section>` : ""}
