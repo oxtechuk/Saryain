@@ -24,11 +24,11 @@
 
     <!-- Sidebar -->
     <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-[#13192c] via-[#1b2238] to-[#111626] text-slate-200 border-r border-slate-800/80 flex flex-col shrink-0 shadow-xl transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
-        <div class="h-16 px-4 border-b border-white/10 flex items-center justify-between lg:justify-center shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center w-full">
-                <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-11 max-w-[205px] w-auto object-contain">
+        <div class="py-5 px-4 border-b border-white/10 flex items-center justify-between lg:justify-center shrink-0">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center flex-1">
+                <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-20 lg:h-24 max-w-[225px] w-auto object-contain drop-shadow-sm">
             </a>
-            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>

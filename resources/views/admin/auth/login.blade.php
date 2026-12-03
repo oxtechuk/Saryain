@@ -25,8 +25,8 @@
         <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-8 sm:p-9 shadow-xl shadow-slate-200/60">
             <div class="flex flex-col items-center text-center mb-8">
                 @if($__isFullLogo)
-                    <div class="mb-3 px-5 py-3 rounded-xl bg-[#161e34] shadow-sm flex items-center justify-center">
-                        <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="max-h-14 max-w-[240px] w-auto object-contain">
+                    <div class="mb-3 px-6 py-4 rounded-2xl bg-[#161e34] shadow-sm flex items-center justify-center">
+                        <img src="{{ $__clientLogo }}" alt="{{ $__brandName }}" class="h-24 max-w-[260px] w-auto object-contain">
                     </div>
                 @else
                     <div class="w-16 h-16 rounded-2xl bg-[#161e34] border border-slate-700/60 p-2.5 flex items-center justify-center shadow-sm mb-4">
