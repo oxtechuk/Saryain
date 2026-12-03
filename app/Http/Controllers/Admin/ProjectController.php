@@ -61,6 +61,7 @@ class ProjectController extends Controller
     public function edit(Project $project): View
     {
         $categories = $this->dynamicCategories();
+
         return view('admin.projects.form', compact('project', 'categories'));
     }
 
@@ -68,6 +69,7 @@ class ProjectController extends Controller
     {
         $fromServices = ServiceItem::query()->orderBy('sort_order')->pluck('slug')->all();
         $fromProjects = Project::query()->distinct()->pluck('category')->filter()->all();
+
         return array_values(array_unique(array_merge($fromServices, $fromProjects)));
     }
 
@@ -98,11 +100,11 @@ class ProjectController extends Controller
     public function duplicate(Project $project): RedirectResponse
     {
         $copy = $project->replicate(['views_count']);
-        $copy->slug = $this->uniqueSlug($project->slug . '-copy');
+        $copy->slug = $this->uniqueSlug($project->slug.'-copy');
         $title = $project->title ?? ['en' => 'Project', 'ar' => 'مشروع'];
         $copy->title = [
-            'en' => ($title['en'] ?? 'Project') . ' (Copy)',
-            'ar' => ($title['ar'] ?? 'مشروع') . ' (نسخة)',
+            'en' => ($title['en'] ?? 'Project').' (Copy)',
+            'ar' => ($title['ar'] ?? 'مشروع').' (نسخة)',
         ];
         $copy->is_published = false;
         $copy->featured = false;
@@ -122,7 +124,7 @@ class ProjectController extends Controller
             $gallery = $project->gallery ?? [];
             if (isset($gallery[$index])) {
                 $path = $gallery[$index];
-                if (! Str::startsWith($path, ['http://', 'https://'])) {
+                if (! Str::startsWith($path, ['http://', 'https://', '/'])) {
                     Storage::disk('public')->delete($path);
                 }
                 array_splice($gallery, $index, 1);
@@ -132,7 +134,7 @@ class ProjectController extends Controller
             $videos = $project->videos ?? [];
             if (isset($videos[$index])) {
                 $url = $videos[$index]['url'] ?? '';
-                if ($url && ! Str::startsWith($url, ['http://', 'https://'])) {
+                if ($url && ! Str::startsWith($url, ['http://', 'https://', '/'])) {
                     Storage::disk('public')->delete($url);
                 }
                 array_splice($videos, $index, 1);
@@ -212,10 +214,10 @@ class ProjectController extends Controller
         if ($request->hasFile('cover_file')) {
             $file = $request->file('cover_file');
             $ext = strtolower($file->guessExtension() ?: 'jpg');
-            $path = $file->storeAs('projects/covers', Str::uuid() . '.' . $ext, 'public');
+            $path = $file->storeAs('projects/covers', Str::uuid().'.'.$ext, 'public');
             $project->update(['cover' => $path]);
             MediaItem::create([
-                'title' => ($project->title['en'] ?? 'Project') . ' - Cover',
+                'title' => ($project->title['en'] ?? 'Project').' - Cover',
                 'type' => 'image',
                 'disk' => 'public',
                 'path' => $path,
@@ -231,10 +233,10 @@ class ProjectController extends Controller
             $gallery = $project->gallery ?? [];
             foreach ($request->file('gallery_files') as $file) {
                 $ext = strtolower($file->guessExtension() ?: 'jpg');
-                $path = $file->storeAs('projects/gallery', Str::uuid() . '.' . $ext, 'public');
+                $path = $file->storeAs('projects/gallery', Str::uuid().'.'.$ext, 'public');
                 $gallery[] = $path;
                 MediaItem::create([
-                    'title' => ($project->title['en'] ?? 'Project') . ' - Gallery',
+                    'title' => ($project->title['en'] ?? 'Project').' - Gallery',
                     'type' => 'image',
                     'disk' => 'public',
                     'path' => $path,
@@ -250,7 +252,7 @@ class ProjectController extends Controller
         if ($request->hasFile('video_files')) {
             foreach ($request->file('video_files') as $file) {
                 $ext = strtolower($file->guessExtension() ?: 'mp4');
-                $path = $file->storeAs('projects/videos', Str::uuid() . '.' . $ext, 'public');
+                $path = $file->storeAs('projects/videos', Str::uuid().'.'.$ext, 'public');
                 $videos[] = [
                     'url' => $path,
                     'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
