@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use App\Models\Project;
+use App\Services\PerformanceOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +31,9 @@ class MediaController extends Controller
             'total_size_mb' => round(MediaItem::sum('size_bytes') / 1048576, 2),
         ];
 
-        return view('admin.media.index', compact('items', 'projects', 'stats'));
+        $optimizerStatus = app(PerformanceOptimizer::class)->getStatus();
+
+        return view('admin.media.index', compact('items', 'projects', 'stats', 'optimizerStatus'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -42,12 +45,21 @@ class MediaController extends Controller
             'title' => ['nullable', 'string', 'max:200'],
         ]);
 
+        $optimizer = app(PerformanceOptimizer::class);
+
         foreach ($request->file('files') as $file) {
             $mime = (string) $file->getClientMimeType();
             $isVideo = Str::startsWith($mime, 'video/');
             $folder = $isVideo ? 'media/videos' : 'media/images';
             $ext = strtolower($file->guessExtension() ?: ($isVideo ? 'mp4' : 'jpg'));
-            $path = $file->storeAs($folder, Str::uuid() . '.' . $ext, 'public');
+            $path = $file->storeAs($folder, Str::uuid().'.'.$ext, 'public');
+            $absPath = storage_path('app/public/'.$path);
+
+            if (! $isVideo) {
+                $optimizer->compressImageFile($absPath);
+            }
+
+            $sizeBytes = is_file($absPath) ? (filesize($absPath) ?: $file->getSize()) : $file->getSize();
 
             MediaItem::create([
                 'title' => $request->input('title') ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
@@ -55,7 +67,7 @@ class MediaController extends Controller
                 'disk' => 'public',
                 'path' => $path,
                 'mime_type' => $mime,
-                'size_bytes' => $file->getSize(),
+                'size_bytes' => $sizeBytes,
                 'project_id' => $request->input('project_id') ?: null,
             ]);
         }

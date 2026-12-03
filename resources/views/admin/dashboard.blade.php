@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Overview')
 @section('header', 'Dashboard Overview')
@@ -32,6 +32,41 @@
             <div class="text-xs text-slate-500">Media Library</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ $totalMedia }}</div>
             <div class="text-xs text-slate-500 mt-1">Images &amp; Videos</div>
+        </div>
+    </div>
+
+    <!-- Speed & Asset Optimization Strip -->
+    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Site Speed &amp; Compression (تسريع الموقع وضغط الملفات)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Images: <strong class="text-slate-800">{{ $optimizerStatus['images_count'] }}</strong> ({{ $optimizerStatus['images_mb'] }} MB)
+                    &bull; Minified CSS: <strong class="text-slate-800">{{ $optimizerStatus['css_kb'] }} KB</strong>
+                    &bull; Minified JS: <strong class="text-slate-800">{{ $optimizerStatus['js_kb'] }} KB</strong>
+                    &bull; Version: <code class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100">{{ $optimizerStatus['assets_version'] }}</code>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="POST" action="{{ route('admin.optimize.images') }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Compressing...';">
+                    @csrf
+                    <button type="submit" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+                        Compress Uploaded Images (ضغط الصور)
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('admin.optimize.assets') }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Minifying...';">
+                    @csrf
+                    <button type="submit" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
+                        Compress Styles &amp; JS (ضغط الستايل)
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('admin.optimize.cache') }}">
+                    @csrf
+                    <button type="submit" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                        Clear Cache
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 

@@ -8,6 +8,7 @@ use App\Models\MediaItem;
 use App\Models\Project;
 use App\Models\SiteSetting;
 use App\Models\TrafficEvent;
+use App\Services\PerformanceOptimizer;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -31,9 +32,9 @@ class DashboardController extends Controller
         $rawDaily = TrafficEvent::query()
             ->where('created_at', '>=', $startDate)
             ->select(
-                DB::raw("DATE(created_at) as day"),
-                DB::raw("COUNT(*) as views"),
-                DB::raw("COUNT(DISTINCT visitor_hash) as visitors")
+                DB::raw('DATE(created_at) as day'),
+                DB::raw('COUNT(*) as views'),
+                DB::raw('COUNT(DISTINCT visitor_hash) as visitors')
             )
             ->groupBy('day')
             ->orderBy('day')
@@ -73,6 +74,8 @@ class DashboardController extends Controller
             'meta_capi' => ! empty(SiteSetting::getValue('meta_capi_token')),
         ];
 
+        $optimizerStatus = app(PerformanceOptimizer::class)->getStatus();
+
         return view('admin.dashboard', compact(
             'totalProjects',
             'featuredProjects',
@@ -87,7 +90,8 @@ class DashboardController extends Controller
             'devices',
             'topProjects',
             'recentEnquiries',
-            'integrationsStatus'
+            'integrationsStatus',
+            'optimizerStatus'
         ));
     }
 }

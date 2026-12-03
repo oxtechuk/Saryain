@@ -168,11 +168,11 @@
             const vTitle = (typeof v === "object" && v.title) ? v.title : title;
             const isUpload = (typeof v === "string") || v.type === "upload";
             if (isUpload) {
-              return `<div class="card" style="padding:12px"><video controls style="width:100%;border-radius:10px;max-height:280px;background:#000"><source src="${esc(url)}"></video>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
+              return `<div class="card" style="padding:12px"><video controls preload="metadata" playsinline style="width:100%;border-radius:10px;max-height:280px;background:#000"><source src="${esc(url)}"></video>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
             }
             const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
             const embedUrl = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}` : url;
-            return `<div class="card" style="padding:12px"><iframe src="${esc(embedUrl)}" style="width:100%;height:260px;border:0;border-radius:10px" allowfullscreen></iframe>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
+            return `<div class="card" style="padding:12px"><iframe loading="lazy" src="${esc(embedUrl)}" style="width:100%;height:260px;border:0;border-radius:10px" allowfullscreen></iframe>${vTitle ? `<div style="margin-top:8px;font-size:14px;font-weight:600">${esc(vTitle)}</div>` : ""}</div>`;
           }).join("")}
         </div>
       </section>` : ""}

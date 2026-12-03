@@ -50,7 +50,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const PLACEHOLDER = "assets/img/placeholder.svg";
   const img = (src, alt = "", attrs = "") =>
-    `<img src="${esc(src || PLACEHOLDER)}" alt="${esc(alt)}" loading="lazy" ${attrs} onerror="this.onerror=null;this.src='${PLACEHOLDER}'">`;
+    `<img src="${esc(src || PLACEHOLDER)}" alt="${esc(alt)}" loading="lazy" decoding="async" ${attrs} onerror="this.onerror=null;this.src='${PLACEHOLDER}'">`;
   const isHttp = location.protocol.startsWith("http");
   const pageUrl = (slug, qs = "") => (isHttp ? (slug === "index" ? "/" : "/" + slug) : slug + ".html") + qs;
   const projectUrl = p => isHttp

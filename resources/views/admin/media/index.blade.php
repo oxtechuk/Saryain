@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Media & Videos')
 @section('header', 'Media Gallery & Video Uploads')
@@ -11,10 +11,22 @@
                 <h2 class="text-sm font-semibold text-slate-900">Upload Images or Videos</h2>
                 <p class="text-xs text-slate-500">Supports JPG, PNG, WebP, GIF and MP4, WebM, MOV (up to 100MB per file)</p>
             </div>
-            <div class="flex gap-3 text-xs text-slate-700">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-700">
                 <span class="px-2.5 py-1 rounded bg-slate-100">{{ $stats['images'] }} Images</span>
                 <span class="px-2.5 py-1 rounded bg-slate-100">{{ $stats['videos'] }} Videos</span>
                 <span class="px-2.5 py-1 rounded bg-slate-100">{{ $stats['total_size_mb'] }} MB</span>
+                <form method="POST" action="{{ route('admin.optimize.images') }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Compressing...';">
+                    @csrf
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+                        Compress All Images (ضغط الصور)
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('admin.optimize.assets') }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Minifying...';">
+                    @csrf
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
+                        Compress Styles (ضغط الستايل)
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -55,12 +67,12 @@
             <div class="bg-white shadow-sm border border-slate-200 rounded-xl overflow-hidden flex flex-col">
                 <div class="h-44 bg-slate-50 flex items-center justify-center overflow-hidden">
                     @if($item->type === 'video')
-                        <video controls class="w-full h-full object-cover bg-black">
+                        <video controls preload="metadata" playsinline class="w-full h-full object-cover bg-black">
                             <source src="{{ $item->url }}" type="{{ $item->mime_type }}">
                         </video>
                     @else
                         <a href="{{ $item->url }}" target="_blank" class="w-full h-full">
-                            <img src="{{ $item->url }}" alt="{{ $item->title }}" class="w-full h-full object-cover hover:scale-105 transition">
+                            <img src="{{ $item->url }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition">
                         </a>
                     @endif
                 </div>

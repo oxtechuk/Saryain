@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use App\Models\Project;
 use App\Models\ServiceItem;
+use App\Services\PerformanceOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -211,10 +212,15 @@ class ProjectController extends Controller
 
     protected function handleUploads(Request $request, Project $project): void
     {
+        $optimizer = app(PerformanceOptimizer::class);
+
         if ($request->hasFile('cover_file')) {
             $file = $request->file('cover_file');
             $ext = strtolower($file->guessExtension() ?: 'jpg');
             $path = $file->storeAs('projects/covers', Str::uuid().'.'.$ext, 'public');
+            $absPath = storage_path('app/public/'.$path);
+            $optimizer->compressImageFile($absPath);
+            $sizeBytes = is_file($absPath) ? (filesize($absPath) ?: $file->getSize()) : $file->getSize();
             $project->update(['cover' => $path]);
             MediaItem::create([
                 'title' => ($project->title['en'] ?? 'Project').' - Cover',
@@ -222,7 +228,7 @@ class ProjectController extends Controller
                 'disk' => 'public',
                 'path' => $path,
                 'mime_type' => $file->getClientMimeType(),
-                'size_bytes' => $file->getSize(),
+                'size_bytes' => $sizeBytes,
                 'project_id' => $project->id,
             ]);
         } elseif ($request->filled('cover_url')) {
@@ -234,6 +240,9 @@ class ProjectController extends Controller
             foreach ($request->file('gallery_files') as $file) {
                 $ext = strtolower($file->guessExtension() ?: 'jpg');
                 $path = $file->storeAs('projects/gallery', Str::uuid().'.'.$ext, 'public');
+                $absPath = storage_path('app/public/'.$path);
+                $optimizer->compressImageFile($absPath);
+                $sizeBytes = is_file($absPath) ? (filesize($absPath) ?: $file->getSize()) : $file->getSize();
                 $gallery[] = $path;
                 MediaItem::create([
                     'title' => ($project->title['en'] ?? 'Project').' - Gallery',
@@ -241,7 +250,7 @@ class ProjectController extends Controller
                     'disk' => 'public',
                     'path' => $path,
                     'mime_type' => $file->getClientMimeType(),
-                    'size_bytes' => $file->getSize(),
+                    'size_bytes' => $sizeBytes,
                     'project_id' => $project->id,
                 ]);
             }

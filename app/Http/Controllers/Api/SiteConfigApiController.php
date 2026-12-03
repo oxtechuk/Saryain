@@ -9,22 +9,24 @@ use App\Models\ServiceItem;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SiteConfigApiController extends Controller
 {
-    public function config(): JsonResponse
+    public static function buildConfigPayload(): array
     {
-        $settings = SiteSetting::getAllMap();
-        $services = ServiceItem::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (ServiceItem $svc) => $svc->toApiArray())
-            ->values();
+        return Cache::remember('sitekit.api.config', 300, function (): array {
+            $settings = SiteSetting::getAllMap();
+            $services = ServiceItem::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ServiceItem $svc) => $svc->toApiArray())
+                ->values()
+                ->all();
 
-        return response()->json([
-            'data' => [
+            return [
                 'site' => [
                     'name' => $settings['site_name'] ?? 'Syrian Solution',
                     'name_ar' => $settings['site_name_ar'] ?? ($settings['site_name'] ?? 'Syrian Solution'),
@@ -75,8 +77,15 @@ class SiteConfigApiController extends Controller
                         'capi_enabled' => ! empty($settings['meta_pixel_id']) && ! empty($settings['meta_capi_token']),
                     ],
                 ],
-            ],
-        ]);
+            ];
+        });
+    }
+
+    public function config(): JsonResponse
+    {
+        return response()
+            ->json(['data' => self::buildConfigPayload()])
+            ->header('Cache-Control', 'public, max-age=120');
     }
 
     public function media(Request $request): JsonResponse

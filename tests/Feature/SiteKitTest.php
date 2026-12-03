@@ -34,7 +34,7 @@ class SiteKitTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'test-solar');
 
-        $this->getJson('/api/projects/' . $project->slug)
+        $this->getJson('/api/projects/'.$project->slug)
             ->assertOk()
             ->assertJsonPath('data.id', $project->id);
 
@@ -78,26 +78,26 @@ class SiteKitTest extends TestCase
 
     public function test_admin_dashboard_requires_auth_and_loads_when_logged_in(): void
     {
-        $adminPath = '/' . config('app.admin_path', 'lunchlab');
+        $adminPath = '/'.config('app.admin_path', 'lunchlab');
 
         // /admin is hidden (404) for security
         $this->get('/admin')->assertNotFound();
 
-        $this->get($adminPath)->assertRedirect($adminPath . '/login');
+        $this->get($adminPath)->assertRedirect($adminPath.'/login');
 
         $user = User::factory()->create();
         $this->actingAs($user)->get($adminPath)->assertOk();
-        $this->actingAs($user)->get($adminPath . '/projects')->assertOk();
-        $this->actingAs($user)->get($adminPath . '/media')->assertOk();
-        $this->actingAs($user)->get($adminPath . '/enquiries')->assertOk();
-        $this->actingAs($user)->get($adminPath . '/analytics')->assertOk();
-        $this->actingAs($user)->get($adminPath . '/integrations')->assertOk();
-        $this->actingAs($user)->get($adminPath . '/services')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/projects')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/media')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/enquiries')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/analytics')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/integrations')->assertOk();
+        $this->actingAs($user)->get($adminPath.'/services')->assertOk();
     }
 
     public function test_security_headers_encrypted_token_honeypot_and_duplicate(): void
     {
-        $adminPath = '/' . config('app.admin_path', 'lunchlab');
+        $adminPath = '/'.config('app.admin_path', 'lunchlab');
 
         // 1. Security Headers & SEO injection on /
         SiteSetting::setValue('seo_title', 'Custom SEO Title', 'seo');
@@ -107,7 +107,7 @@ class SiteKitTest extends TestCase
             ->assertSee('Custom SEO Title')
             ->assertSee('Custom SEO Desc');
 
-        $this->get($adminPath . '/login')
+        $this->get($adminPath.'/login')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
@@ -137,7 +137,7 @@ class SiteKitTest extends TestCase
             'description' => ['en' => 'Desc', 'ar' => 'وصف'],
             'city' => ['en' => 'Dubai', 'ar' => 'دبي'],
         ]);
-        $this->actingAs($user)->post($adminPath . '/projects/' . $project->id . '/duplicate')->assertRedirect();
+        $this->actingAs($user)->post($adminPath.'/projects/'.$project->id.'/duplicate')->assertRedirect();
         $this->assertDatabaseCount('projects', 2);
 
         // 5. SEO: Sitemap.xml, Robots.txt & Server-side Project Meta Tags
@@ -148,12 +148,42 @@ class SiteKitTest extends TestCase
 
         $this->get('/robots.txt')
             ->assertOk()
-            ->assertSee('Disallow: ' . $adminPath)
+            ->assertSee('Disallow: '.$adminPath)
             ->assertSee('Sitemap:');
 
         $this->get('/projects/orig-proj')
             ->assertOk()
             ->assertSee('Orig')
             ->assertSee('application/ld+json');
+    }
+
+    public function test_admin_optimization_buttons_and_frontend_inline_preload_work(): void
+    {
+        $adminPath = '/'.config('app.admin_path', 'lunchlab');
+
+        // Unauthenticated requests are redirected to login
+        $this->post($adminPath.'/optimize/images')->assertRedirect($adminPath.'/login');
+        $this->post($adminPath.'/optimize/assets')->assertRedirect($adminPath.'/login');
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post($adminPath.'/optimize/assets')
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->actingAs($user)
+            ->post($adminPath.'/optimize/cache')
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertFileExists(public_path('assets/css/style.css'));
+        $this->assertFileExists(public_path('assets/js/pages.js'));
+
+        // Frontend inlines config & projects to remove initial API waterfall
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('window.__INITIAL_CONFIG__', false)
+            ->assertSee('window.__INITIAL_PROJECTS__', false);
     }
 }

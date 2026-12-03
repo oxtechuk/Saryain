@@ -49,6 +49,12 @@ window.APP_CONFIG = {
 
   window.API = {
     async getProjects(params = {}) {
+      if (Array.isArray(window.__INITIAL_PROJECTS__) && !params.status && !params.emirate && !params.search) {
+        let list = window.__INITIAL_PROJECTS__;
+        if (params.category) list = list.filter(p => p.category === params.category);
+        if (params.featured) list = list.filter(p => p.featured);
+        return list;
+      }
       if (!base()) return [];
       const q = new URLSearchParams();
       if (params.category) q.set("category", params.category);
@@ -67,6 +73,7 @@ window.APP_CONFIG = {
     },
 
     async getConfig() {
+      if (window.__INITIAL_CONFIG__) return window.__INITIAL_CONFIG__;
       if (!base()) return null;
       return http("/config");
     },

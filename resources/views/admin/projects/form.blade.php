@@ -329,7 +329,7 @@
                                     </form>
                                 </div>
                                 @if(($vid['type'] ?? 'upload') === 'upload')
-                                    <video controls class="w-full rounded max-h-56 bg-black"><source src="{{ $vid['url'] }}"></video>
+                                    <video controls preload="metadata" playsinline class="w-full rounded max-h-56 bg-black"><source src="{{ $vid['url'] }}"></video>
                                 @else
                                     <a href="{{ $vid['url'] }}" target="_blank" class="text-xs text-emerald-600 hover:underline break-all">{{ $vid['url'] }}</a>
                                 @endif

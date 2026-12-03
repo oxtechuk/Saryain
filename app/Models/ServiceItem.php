@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class ServiceItem extends Model
 {
@@ -24,6 +25,16 @@ class ServiceItem extends Model
         'sort_order' => 'integer',
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        $flush = static function (): void {
+            Cache::forget('sitekit.api.config');
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function getImageUrlAttribute(): ?string
     {

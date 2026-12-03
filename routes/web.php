@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\OptimizationController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\FrontendController;
@@ -67,5 +68,10 @@ Route::prefix($adminPath)->group(function () {
         // Google, Meta, SEO & Site Settings
         Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
         Route::post('integrations', [IntegrationController::class, 'update'])->name('integrations.update');
+
+        // Speed & Asset Optimization
+        Route::post('optimize/images', [OptimizationController::class, 'compressImages'])->name('optimize.images');
+        Route::post('optimize/assets', [OptimizationController::class, 'minifyAssets'])->name('optimize.assets');
+        Route::post('optimize/cache', [OptimizationController::class, 'clearCache'])->name('optimize.cache');
     });
 });

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -57,6 +58,17 @@ class Project extends Model
         'gallery' => 'array',
         'videos' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        $flush = function (): void {
+            Cache::forget('sitekit.api.projects.all');
+            Cache::forget('sitekit.api.projects.featured');
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function mediaItems(): HasMany
     {

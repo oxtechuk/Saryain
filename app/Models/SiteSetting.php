@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 
 class SiteSetting extends Model
@@ -28,10 +29,14 @@ class SiteSetting extends Model
             ? Crypt::encryptString((string) $value)
             : $value;
 
-        return static::query()->updateOrCreate(
+        $setting = static::query()->updateOrCreate(
             ['key' => $key],
             ['value' => $stored, 'group' => $group]
         );
+
+        Cache::forget('sitekit.api.config');
+
+        return $setting;
     }
 
     public static function getGroupMap(string $group): array
@@ -40,6 +45,7 @@ class SiteSetting extends Model
         foreach ($rows as $key => $val) {
             $rows[$key] = static::maybeDecrypt($key, $val);
         }
+
         return $rows;
     }
 
@@ -49,6 +55,7 @@ class SiteSetting extends Model
         foreach ($rows as $key => $val) {
             $rows[$key] = static::maybeDecrypt($key, $val);
         }
+
         return $rows;
     }
 
