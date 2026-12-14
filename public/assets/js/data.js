@@ -11,6 +11,7 @@ cta_bg: "",
 about_image: "",
 },
 texts: {},
+home: null,
 company: {
 phone: "",
 whatsapp: "",
@@ -97,6 +98,46 @@ if (s.contact_email) window.APP_CONFIG.company.email = s.contact_email;
 if (s.location) window.APP_CONFIG.company.location = s.location;
 if (s.lat != null) window.APP_CONFIG.company.lat = s.lat;
 if (s.lng != null) window.APP_CONFIG.company.lng = s.lng;
+}
+if (cfg.home) {
+window.APP_CONFIG.home = cfg.home;
+if (window.I18N && I18N.dict) {
+const ht = cfg.home.texts || {};
+const map = {
+"hero.title": ht.hero_title,
+"hero.tagline": ht.hero_tagline,
+"hero.services": ht.hero_btn1,
+"hero.projects": ht.hero_btn2,
+"home.svc.eyebrow": ht.svc_eyebrow,
+"home.svc.title": ht.svc_title,
+"home.svc.text": ht.svc_text,
+"home.map.eyebrow": ht.map_eyebrow,
+"home.map.title": ht.map_title,
+"home.latest.eyebrow": ht.latest_eyebrow,
+"home.latest.title": ht.latest_title,
+"home.latest.all": ht.latest_all,
+"cta.title": ht.cta_title,
+"cta.text": ht.cta_text,
+"cta.btn": ht.cta_btn,
+};
+Object.entries(map).forEach(([k, pair]) => {
+if (!pair) return;
+if (pair.en) I18N.dict.en[k] = pair.en;
+if (pair.ar) I18N.dict.ar[k] = pair.ar;
+});
+const st = cfg.home.stats || [];
+const stKeys = ["stats.solar", "stats.electrical", "stats.uae.sub", "stats.a2z.sub"];
+stKeys.forEach((k, idx) => {
+if (st[idx]) {
+if (st[idx].label_en) I18N.dict.en[k] = st[idx].label_en;
+if (st[idx].label_ar) I18N.dict.ar[k] = st[idx].label_ar;
+}
+});
+if (st[2]) {
+if (st[2].value_en) I18N.dict.en["stats.uae"] = st[2].value_en;
+if (st[2].value_ar) I18N.dict.ar["stats.uae"] = st[2].value_ar;
+}
+}
 }
 if (Array.isArray(cfg.services)) {
 window.SERVICES = cfg.services.map(svc => ({

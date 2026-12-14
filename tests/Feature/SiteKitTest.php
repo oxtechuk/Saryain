@@ -186,4 +186,36 @@ class SiteKitTest extends TestCase
             ->assertSee('window.__INITIAL_CONFIG__', false)
             ->assertSee('window.__INITIAL_PROJECTS__', false);
     }
+
+    public function test_home_content_cms_updates_hero_mode_stats_and_texts(): void
+    {
+        $adminPath = '/'.config('app.admin_path', 'lunchlab');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get($adminPath.'/content')->assertOk();
+
+        $this->actingAs($user)->post($adminPath.'/content', [
+            'hero_mode' => 'slider',
+            'hero_slider_interval' => 4,
+            'new_slide_url' => 'https://example.com/slide1.jpg',
+            'new_slide_title_en' => 'Custom Slide EN',
+            'new_slide_title_ar' => 'عنوان الشريحة',
+            'stats' => [
+                ['value_en' => '9500+', 'value_ar' => '+9500', 'label_en' => 'Solar Plants', 'label_ar' => 'محطة شمسية'],
+                ['value_en' => '600+', 'value_ar' => '+600', 'label_en' => 'Electrical', 'label_ar' => 'كهرباء'],
+                ['value_en' => '7 Emirates', 'value_ar' => '7 إمارات', 'label_en' => 'Coverage', 'label_ar' => 'تغطية'],
+                ['value_en' => '24/7', 'value_ar' => '24/7', 'label_en' => 'Support', 'label_ar' => 'دعم'],
+            ],
+            'texts' => [
+                'hero_title' => ['en' => 'Powering UAE', 'ar' => 'طاقة للإمارات'],
+            ],
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->getJson('/api/config')
+            ->assertOk()
+            ->assertJsonPath('data.home.hero_mode', 'slider')
+            ->assertJsonPath('data.home.hero_slides.0.image', 'https://example.com/slide1.jpg')
+            ->assertJsonPath('data.home.stats.0.value_en', '9500+')
+            ->assertJsonPath('data.home.texts.hero_title.ar', 'طاقة للإمارات');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Admin\HomeContentController;
 use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use App\Models\Project;
@@ -67,6 +68,7 @@ class SiteConfigApiController extends Controller
                     ],
                 ],
                 'services' => $services,
+                'home' => HomeContentController::getMerged($settings, true),
                 'integrations' => [
                     'google' => [
                         'ga4_measurement_id' => $settings['google_ga4_id'] ?? null,

@@ -36,13 +36,120 @@
   }
 
   /* ---------------- HOME ---------------- */
+  function mountHeroMedia(heroEl, heroBgEl, h, b, tx) {
+    const mode = (h && h.hero_mode) || "image";
+    const fallbackImg = (h && h.hero_bg) || b.hero_bg || SAMPLE_IMG.dubai;
+    const baseTitle = (h && h.texts && pick(h.texts.hero_title)) || (tx.hero_title && pick(tx.hero_title)) || t("hero.title");
+    const baseTagline = (h && h.texts && pick(h.texts.hero_tagline)) || (tx.hero_subtitle && pick(tx.hero_subtitle)) || t("hero.tagline");
+    const h1El = $(".hero h1");
+    const tagEl = $(".hero .tagline");
+    if (h1El && baseTitle) h1El.textContent = baseTitle;
+    if (tagEl && baseTagline) tagEl.textContent = baseTagline;
+
+    if (mode === "video" && h && h.hero_video) {
+      heroBgEl.classList.add("has-media");
+      heroBgEl.style.backgroundImage = "";
+      heroBgEl.innerHTML = `<video class="hero-video-bg" autoplay muted loop playsinline poster="${esc(fallbackImg)}"><source src="${esc(h.hero_video)}"></video>`;
+      return;
+    }
+
+    const slides = (mode === "slider" && h && Array.isArray(h.hero_slides) && h.hero_slides.length) ? h.hero_slides : null;
+    if (slides) {
+      heroBgEl.classList.add("has-media");
+      heroBgEl.style.backgroundImage = "";
+      heroBgEl.innerHTML = slides.map((s, idx) =>
+        `<div class="hero-slide${idx === 0 ? " active" : ""}" style="background-image:url('${esc(s.image)}')"></div>`
+      ).join("");
+
+      const slideEls = [...heroBgEl.querySelectorAll(".hero-slide")];
+      let cur = 0;
+      let timer = 0;
+      const intervalMs = Math.max(2, Number(h.hero_slider_interval) || 5) * 1000;
+
+      function applySlideCopy(idx) {
+        const s = slides[idx] || {};
+        const sTitle = s.title ? pick(s.title) : "";
+        const sTag = s.tagline ? pick(s.tagline) : "";
+        if (h1El) h1El.textContent = sTitle || baseTitle;
+        if (tagEl) tagEl.textContent = sTag || baseTagline;
+      }
+
+      let dots = [];
+      if (slides.length > 1) {
+        heroEl.insertAdjacentHTML("beforeend", `
+          <div class="hero-slider-nav">
+            <button type="button" class="hero-arrow hero-prev" aria-label="Previous">${icon("chevronLeft")}</button>
+            <div class="hero-slider-dots">
+              ${slides.map((_, i) => `<button type="button" class="hero-dot${i === 0 ? " active" : ""}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
+            </div>
+            <button type="button" class="hero-arrow hero-next" aria-label="Next">${icon("chevronRight")}</button>
+          </div>`);
+        dots = [...heroEl.querySelectorAll(".hero-dot")];
+      }
+
+      function goTo(next) {
+        cur = (next + slides.length) % slides.length;
+        slideEls.forEach((el, i) => el.classList.toggle("active", i === cur));
+        dots.forEach((d, i) => d.classList.toggle("active", i === cur));
+        applySlideCopy(cur);
+      }
+
+      function start() {
+        if (slides.length <= 1) return;
+        stop();
+        timer = setInterval(() => goTo(cur + 1), intervalMs);
+      }
+      function stop() { if (timer) { clearInterval(timer); timer = 0; } }
+
+      applySlideCopy(0);
+      if (slides.length > 1) {
+        heroEl.querySelector(".hero-prev")?.addEventListener("click", () => { goTo(cur - 1); start(); });
+        heroEl.querySelector(".hero-next")?.addEventListener("click", () => { goTo(cur + 1); start(); });
+        dots.forEach(d => d.addEventListener("click", () => { goTo(+d.dataset.slide); start(); }));
+        heroEl.addEventListener("mouseenter", stop);
+        heroEl.addEventListener("mouseleave", start);
+        let touchX = 0;
+        heroEl.addEventListener("touchstart", e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+        heroEl.addEventListener("touchend", e => {
+          const dx = e.changedTouches[0].clientX - touchX;
+          if (Math.abs(dx) > 45) {
+            const rtl = document.dir === "rtl";
+            goTo(cur + ((dx < 0) !== rtl ? 1 : -1));
+            start();
+          }
+        }, { passive: true });
+        start();
+      }
+      return;
+    }
+
+    heroBgEl.classList.remove("has-media");
+    heroBgEl.innerHTML = "";
+    heroBgEl.style.backgroundImage = `url('${fallbackImg}')`;
+  }
+
   async function home() {
     const b = APP_CONFIG.branding || {};
     const tx = APP_CONFIG.texts || {};
-    $(".hero-bg").style.backgroundImage = `url('${b.hero_bg || SAMPLE_IMG.dubai}')`;
-    $(".cta-band .bg").style.backgroundImage = `url('${b.cta_bg || SAMPLE_IMG.solar1}')`;
-    if (tx.hero_title && pick(tx.hero_title) && $(".hero h1")) $(".hero h1").textContent = pick(tx.hero_title);
-    if (tx.hero_subtitle && pick(tx.hero_subtitle) && $(".hero p")) $(".hero p").textContent = pick(tx.hero_subtitle);
+    const h = APP_CONFIG.home || null;
+
+    mountHeroMedia($(".hero"), $(".hero-bg"), h, b, tx);
+
+    const ctaBgUrl = (h && h.cta_bg) || b.cta_bg || SAMPLE_IMG.solar1;
+    if ($(".cta-band .bg")) $(".cta-band .bg").style.backgroundImage = `url('${ctaBgUrl}')`;
+
+    if (h) {
+      if (h.hero_btn1_link && $("#heroBtn1")) $("#heroBtn1").setAttribute("href", h.hero_btn1_link);
+      if (h.hero_btn2_link && $("#heroBtn2")) $("#heroBtn2").setAttribute("href", h.hero_btn2_link);
+      if (h.cta_btn_link && $("#homeCtaBtn")) $("#homeCtaBtn").setAttribute("href", h.cta_btn_link);
+      if (Array.isArray(h.stats)) {
+        h.stats.forEach((st, idx) => {
+          const el = $(`[data-stat-val="${idx}"]`);
+          const val = I18N.lang === "ar" ? (st.value_ar || st.value_en) : (st.value_en || st.value_ar);
+          if (el && val) el.textContent = val;
+        });
+      }
+    }
 
     $("#servicesCards").innerHTML = SERVICES.map(s => `
       <article class="card service-card reveal">

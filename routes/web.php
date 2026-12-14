@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\HomeContentController;
 use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OptimizationController;
@@ -64,6 +65,11 @@ Route::prefix($adminPath)->group(function () {
 
         // Traffic Analytics
         Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+
+        // Home Page Content & Hero CMS (Image / Slider / Video + Texts)
+        Route::get('content', [HomeContentController::class, 'index'])->name('content.index');
+        Route::post('content', [HomeContentController::class, 'update'])->name('content.update');
+        Route::delete('content/slides/{index}', [HomeContentController::class, 'destroySlide'])->name('content.slides.destroy');
 
         // Google, Meta, SEO & Site Settings
         Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');

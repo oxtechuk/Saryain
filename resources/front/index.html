@@ -28,8 +28,8 @@
           <h1 class="underline" data-i18n="hero.title"></h1>
           <p class="tagline" data-i18n="hero.tagline"></p>
           <div class="hero-actions">
-            <a href="#services" class="btn btn-primary"><span data-i18n="hero.services"></span><span data-icon="arrow"></span></a>
-            <a href="#map" class="btn btn-ghost" data-i18n="hero.projects"></a>
+            <a href="#services" id="heroBtn1" class="btn btn-primary"><span data-i18n="hero.services"></span><span data-icon="arrow"></span></a>
+            <a href="#map" id="heroBtn2" class="btn btn-ghost" data-i18n="hero.projects"></a>
           </div>
         </div>
       </div>
@@ -38,10 +38,10 @@
     <!-- Stats -->
     <section class="stats">
       <div class="container stats-grid">
-        <div class="stat" data-icon="panel"><div><strong>7000+</strong><span data-i18n="stats.solar"></span></div></div>
-        <div class="stat" data-icon="bolt"><div><strong>500+</strong><span data-i18n="stats.electrical"></span></div></div>
-        <div class="stat" data-icon="leaf"><div><strong data-i18n="stats.uae"></strong><span data-i18n="stats.uae.sub"></span></div></div>
-        <div class="stat" data-icon="helmet"><div><strong>A2Z</strong><span data-i18n="stats.a2z.sub"></span></div></div>
+        <div class="stat" data-icon="panel"><div><strong data-stat-val="0">7000+</strong><span data-i18n="stats.solar"></span></div></div>
+        <div class="stat" data-icon="bolt"><div><strong data-stat-val="1">500+</strong><span data-i18n="stats.electrical"></span></div></div>
+        <div class="stat" data-icon="leaf"><div><strong data-stat-val="2" data-i18n="stats.uae"></strong><span data-i18n="stats.uae.sub"></span></div></div>
+        <div class="stat" data-icon="helmet"><div><strong data-stat-val="3">A2Z</strong><span data-i18n="stats.a2z.sub"></span></div></div>
       </div>
     </section>
 
@@ -99,7 +99,7 @@
         <div class="cta-inner reveal">
           <h2 data-i18n="cta.title"></h2>
           <p data-i18n="cta.text"></p>
-          <a href="/contact" class="btn btn-primary"><span data-icon="phone"></span><span data-i18n="cta.btn"></span><span data-icon="arrow"></span></a>
+          <a href="/contact" id="homeCtaBtn" class="btn btn-primary"><span data-icon="phone"></span><span data-i18n="cta.btn"></span><span data-icon="arrow"></span></a>
         </div>
       </div>
     </section>

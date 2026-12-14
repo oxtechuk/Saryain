@@ -229,8 +229,12 @@ class PerformanceOptimizer
         }
 
         $version = substr(md5($afterTotal.'-'.time()), 0, 10);
-        SiteSetting::setValue('assets_version', $version, 'performance');
-        $this->clearFrontendCache();
+        try {
+            SiteSetting::setValue('assets_version', $version, 'performance');
+            $this->clearFrontendCache();
+        } catch (\Throwable) {
+            // Allow asset minification during offline builds when DB is not running
+        }
 
         return [
             'files' => $filesProcessed,
