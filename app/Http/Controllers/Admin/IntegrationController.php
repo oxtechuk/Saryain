@@ -95,6 +95,10 @@ class IntegrationController extends Controller
 
         $validated['logo_full_width'] = $request->boolean('logo_full_width') ? '1' : '0';
 
+        if (! empty($validated['google_search_console']) && preg_match('/content=["\']([^"\']+)["\']/i', $validated['google_search_console'], $m)) {
+            $validated['google_search_console'] = $m[1];
+        }
+
         $groups = [
             'site_name' => 'general',
             'site_name_ar' => 'general',

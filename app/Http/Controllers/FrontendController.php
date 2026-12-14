@@ -110,6 +110,13 @@ class FrontendController extends Controller
         $html = preg_replace('/<title>.*?<\/title>/is', "<title>{$escapedTitle}</title>", $html, 1);
 
         $headInject = "\n  <meta name=\"robots\" content=\"index, follow\">";
+        $gscToken = trim((string) ($settings['google_search_console'] ?? 'P7b1iwzbt0vQl4MdX5QCTVojQp7wi7x6bTgnurq7h14'));
+        if ($gscToken !== '') {
+            if (preg_match('/content=["\']([^"\']+)["\']/i', $gscToken, $m)) {
+                $gscToken = $m[1];
+            }
+            $headInject .= "\n  <meta name=\"google-site-verification\" content=\"".e($gscToken).'">';
+        }
         $headInject .= "\n  <link rel=\"author\" href=\"https://oxtech.uk/\">";
         $headInject .= "\n  <link rel=\"canonical\" href=\"".e($canonicalUrl).'">';
         if ($favicon) {

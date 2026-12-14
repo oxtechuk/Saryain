@@ -56,6 +56,7 @@ class DatabaseSeeder extends Seeder
             ['seo_title', 'Syrian Solution — Solar & Electrical Engineering UAE', 'seo'],
             ['seo_description', 'Integrated solar PV and electrical contracting solutions across the UAE.', 'seo'],
             ['seo_keywords', 'solar energy UAE, electrical contracting Dubai, PV installation, O&M maintenance', 'seo'],
+            ['google_search_console', 'P7b1iwzbt0vQl4MdX5QCTVojQp7wi7x6bTgnurq7h14', 'google'],
         ];
 
         foreach ($settings as [$key, $value, $group]) {
