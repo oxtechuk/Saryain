@@ -49,6 +49,34 @@ class HomeContentController extends Controller
                 'cta_title' => ['en' => "Let's Build a Sustainable Future Together", 'ar' => 'لنبنِ معاً مستقبلاً مستداماً'],
                 'cta_text' => ['en' => 'Discuss your solar or electrical project with our expert team.', 'ar' => 'ناقش مشروع الطاقة الشمسية أو الكهرباء مع فريق خبرائنا.'],
                 'cta_btn' => ['en' => 'Contact us today', 'ar' => 'تواصل معنا اليوم'],
+                'faq_eyebrow' => ['en' => 'Common Questions', 'ar' => 'أسئلة شائعة'],
+                'faq_title' => ['en' => 'Frequently Asked Questions About Solar & Electrical in the UAE', 'ar' => 'الأسئلة الشائعة حول الطاقة الشمسية والأعمال الكهربائية في الإمارات'],
+            ],
+            'faqs' => [
+                [
+                    'q_en' => 'Do you install off-grid solar systems with lithium battery storage for farms, islands, and labour camps in the UAE?',
+                    'q_ar' => 'هل تقومون بتركيب منظومات طاقة شمسية مستقلة عن الشبكة (Off-Grid) مع بطاريات ليثيوم للمزارع والجزر وسكن العمال في الإمارات؟',
+                    'a_en' => 'Yes. Syrian Solution designs, supplies, and commissions complete 1-phase and 3-phase off-grid solar PV plants paired with high-capacity LiFePO4 battery banks (33 kWh to 300+ kWh) across Abu Dhabi, Dubai, Sharjah, Ras Al Khaimah, Fujairah, and all UAE Emirates for 24/7 power without diesel.',
+                    'a_ar' => 'نعم، نصمم ونورد ونركب محطات طاقة شمسية مستقلة (1 فاز و3 فاز) متكاملة مع بنوك بطاريات ليثيوم LiFePO4 عالية السعة لتشغيل المزارع والجزر والعزب وسكن العمال والورش على مدار 24 ساعة في أبوظبي ودبي والشارقة ورأس الخيمة والفجيرة وجميع الإمارات دون الحاجة للديزل.',
+                ],
+                [
+                    'q_en' => 'Can solar power run deep-well submersible irrigation pumps on farms?',
+                    'q_ar' => 'هل يمكن تشغيل غطاسات ومضخات آبار المزارع بالطاقة الشمسية؟',
+                    'a_en' => 'Absolutely. We engineer dedicated 3-phase solar water pumping systems (from 5 HP up to 50+ HP) with MPPT solar pump inverters and optional generator hybrid integration, cutting daily diesel consumption by up to 90–100%.',
+                    'a_ar' => 'بالتأكيد، ننفذ منظومات ضخ مياه زراعية بالطاقة الشمسية لتشغيل الغطاسات ومضخات الري (من 5 حصان وحتى أكثر من 50 حصان) بإنفرترات ثلاثية الطور مع إمكانية الربط الهجين مع المولد، مما يوفر 90% إلى 100% من استهلاك الديزل اليومي.',
+                ],
+                [
+                    'q_en' => 'What is an On-Grid / Zero-Export solar system for factories, nurseries, and warehouses?',
+                    'q_ar' => 'ما هو نظام الطاقة الشمسية المتصل بالشبكة (On-Grid / Zero Export) للمصانع والمستودعات والمشاتل؟',
+                    'a_en' => 'An On-Grid / Zero-Export solar PV plant connects directly to your facility distribution board to offset daytime electricity bills (air conditioning, machinery, cooling) while a smart meter prevents reverse power export to the utility grid, complying with DEWA, ADDC, SEWA, and EtihadWE regulations.',
+                    'a_ar' => 'هو نظام طاقة شمسية يربط مباشرة بلوحة الكهرباء الرئيسية للمصنع أو المستودع أو المشتل لتغطية الاستهلاك النهاري وتخفيض فاتورة الكهرباء بشكل كبير، مع جهاز تحكم ذكي (Zero Export) يمنع تصدير الفائض للشبكة بما يتوافق مع اشتراطات هيئات الكهرباء في الإمارات.',
+                ],
+                [
+                    'q_en' => 'Which Emirates do you cover and how can I request a site inspection & quotation?',
+                    'q_ar' => 'ما هي الإمارات التي تغطونها وكيف أطلب معاينة للموقع وعرض سعر؟',
+                    'a_en' => 'We deliver turnkey solar and A2Z electrical projects across all 7 UAE Emirates (Abu Dhabi, Dubai, Sharjah, Ras Al Khaimah, Fujairah, Ajman, and Umm Al Quwain). Contact us on +971 56 799 7344 or via WhatsApp and our engineers will assess your loads and provide a tailored proposal.',
+                    'a_ar' => 'ننفذ مشاريعنا في جميع إمارات الدولة السبع (أبوظبي، دبي، الشارقة، رأس الخيمة، الفجيرة، عجمان، وأم القيوين). تواصل معنا عبر الهاتف أو واتساب على الرقم +971 56 799 7344 وسيقوم فريقنا الهندسي بدراسة الأحمال ومعاينة الموقع وتقديم عرض سعر مفصل.',
+                ],
             ],
         ];
     }
@@ -78,6 +106,9 @@ class HomeContentController extends Controller
 
         $merged = array_replace_recursive($defaults, $stored);
         $merged['hero_slides'] = array_values($stored['hero_slides'] ?? []);
+        if (array_key_exists('faqs', $stored) && is_array($stored['faqs'])) {
+            $merged['faqs'] = array_values($stored['faqs']);
+        }
 
         if ($resolveUrls) {
             $merged['hero_bg'] = Project::resolveMediaUrl($settings['hero_bg'] ?? null);
@@ -148,6 +179,11 @@ class HomeContentController extends Controller
             'texts' => ['nullable', 'array'],
             'texts.*.en' => ['nullable', 'string', 'max:1000'],
             'texts.*.ar' => ['nullable', 'string', 'max:1000'],
+            'faqs' => ['nullable', 'array'],
+            'faqs.*.q_en' => ['nullable', 'string', 'max:400'],
+            'faqs.*.q_ar' => ['nullable', 'string', 'max:400'],
+            'faqs.*.a_en' => ['nullable', 'string', 'max:2000'],
+            'faqs.*.a_ar' => ['nullable', 'string', 'max:2000'],
         ]);
 
         // 1. Single Hero Image & CTA Background Image
@@ -246,6 +282,23 @@ class HomeContentController extends Controller
             ];
         }
 
+        $faqs = [];
+        foreach (($validated['faqs'] ?? $currentCms['faqs'] ?? $defaults['faqs']) as $fq) {
+            $qEn = trim((string) ($fq['q_en'] ?? ''));
+            $qAr = trim((string) ($fq['q_ar'] ?? ''));
+            $aEn = trim((string) ($fq['a_en'] ?? ''));
+            $aAr = trim((string) ($fq['a_ar'] ?? ''));
+            if ($qEn === '' && $qAr === '') {
+                continue;
+            }
+            $faqs[] = [
+                'q_en' => $qEn ?: $qAr,
+                'q_ar' => $qAr ?: $qEn,
+                'a_en' => $aEn ?: $aAr,
+                'a_ar' => $aAr ?: $aEn,
+            ];
+        }
+
         $payload = [
             'hero_mode' => $validated['hero_mode'],
             'hero_video' => $heroVideo,
@@ -256,6 +309,7 @@ class HomeContentController extends Controller
             'cta_btn_link' => ($validated['cta_btn_link'] ?? '') ?: '/contact',
             'stats' => $stats,
             'texts' => $texts,
+            'faqs' => $faqs,
         ];
 
         SiteSetting::setValue('home_cms', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'content');

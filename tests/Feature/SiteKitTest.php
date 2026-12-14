@@ -144,7 +144,8 @@ class SiteKitTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
-            ->assertSee('orig-proj');
+            ->assertSee('orig-proj')
+            ->assertSee('hreflang="ar"', false);
 
         $this->get('/robots.txt')
             ->assertOk()
@@ -154,7 +155,20 @@ class SiteKitTest extends TestCase
         $this->get('/projects/orig-proj')
             ->assertOk()
             ->assertSee('Orig')
+            ->assertSee('BreadcrumbList')
+            ->assertSee('ssr-project', false)
             ->assertSee('application/ld+json');
+
+        $this->get('/projects/orig-proj?lang=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('أصل');
+
+        $this->get('/?lang=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('ElectricalContractor')
+            ->assertSee('FAQPage');
     }
 
     public function test_admin_optimization_buttons_and_frontend_inline_preload_work(): void

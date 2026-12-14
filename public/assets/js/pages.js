@@ -127,6 +127,20 @@ const val = I18N.lang === "ar" ? (st.value_ar || st.value_en) : (st.value_en || 
 if (el && val) el.textContent = val;
 });
 }
+const faqWrap = $("#homeFaqList");
+const faqSec = $("#faq");
+if (faqWrap && Array.isArray(h.faqs)) {
+const items = h.faqs.filter(f => f && (f.q_en || f.q_ar));
+if (!items.length && faqSec) {
+faqSec.style.display = "none";
+} else if (items.length) {
+faqWrap.innerHTML = items.map((f, idx) => {
+const q = I18N.lang === "ar" ? (f.q_ar || f.q_en) : (f.q_en || f.q_ar);
+const a = I18N.lang === "ar" ? (f.a_ar || f.a_en) : (f.a_en || f.a_ar);
+return `<details class="card faq-item"${idx === 0 ? " open" : ""}><summary><span>${esc(q)}</span><span class="faq-plus">+</span></summary><div class="faq-ans"><p>${esc(a)}</p></div></details>`;
+}).join("");
+}
+}
 }
 $("#servicesCards").innerHTML = SERVICES.map(s => `
 <article class="card service-card reveal">

@@ -133,6 +133,8 @@ window.APP_CONFIG = {
               "home.latest.eyebrow": ht.latest_eyebrow,
               "home.latest.title": ht.latest_title,
               "home.latest.all": ht.latest_all,
+              "home.faq.eyebrow": ht.faq_eyebrow,
+              "home.faq.title": ht.faq_title,
               "cta.title": ht.cta_title,
               "cta.text": ht.cta_text,
               "cta.btn": ht.cta_btn,

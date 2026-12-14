@@ -44,6 +44,8 @@
       "home.latest.eyebrow": "Featured Projects",
       "home.latest.title": "Our Latest Projects",
       "home.latest.all": "View all projects",
+      "home.faq.eyebrow": "Common Questions",
+      "home.faq.title": "Frequently Asked Questions About Solar & Electrical in the UAE",
 
       "cta.title": "Let's Build a Sustainable Future Together",
       "cta.text": "Discuss your solar or electrical project with our expert team.",
@@ -175,6 +177,8 @@
       "home.latest.eyebrow": "مشاريع مميزة",
       "home.latest.title": "أحدث مشاريعنا",
       "home.latest.all": "كل المشاريع",
+      "home.faq.eyebrow": "أسئلة شائعة",
+      "home.faq.title": "الأسئلة الشائعة حول الطاقة الشمسية والأعمال الكهربائية في الإمارات",
 
       "cta.title": "لنبنِ معاً مستقبلاً مستداماً",
       "cta.text": "ناقش مشروع الطاقة الشمسية أو الكهرباء مع فريق خبرائنا.",

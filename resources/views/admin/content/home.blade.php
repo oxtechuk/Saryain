@@ -26,6 +26,9 @@
         <button type="button" data-tab="cta" class="cms-tab px-4 py-2 rounded-lg text-xs font-semibold bg-white shadow-sm text-slate-700 border border-slate-200">
             4. Bottom CTA Banner (بانر التواصل السفلي)
         </button>
+        <button type="button" data-tab="faq" class="cms-tab px-4 py-2 rounded-lg text-xs font-semibold bg-white shadow-sm text-slate-700 border border-slate-200">
+            5. SEO FAQs (الأسئلة الشائعة)
+        </button>
     </div>
 
     <form id="homeCmsForm" method="POST" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="space-y-6">
@@ -409,6 +412,57 @@
             </div>
         </div>
 
+        <!-- ==================== TAB 5: SEO FAQ ACCORDION ==================== -->
+        <div class="cms-panel hidden space-y-4" data-panel="faq">
+            <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">SEO Frequently Asked Questions (الأسئلة الشائعة للسيو)</h2>
+                        <p class="text-xs text-slate-500">Displayed on the Home Page and injected automatically as Google <code>FAQPage</code> structured data.</p>
+                    </div>
+                    <button type="button" id="addFaqBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs">
+                        + Add Question (إضافة سؤال)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-3 border-b border-slate-200">
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">FAQ Eyebrow (EN)</label>
+                        <input type="text" name="texts[faq_eyebrow][en]" value="{{ $cms['texts']['faq_eyebrow']['en'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">العنوان الصغير للأسئلة (AR)</label>
+                        <input type="text" dir="rtl" name="texts[faq_eyebrow][ar]" value="{{ $cms['texts']['faq_eyebrow']['ar'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">FAQ Section Title (EN)</label>
+                        <input type="text" name="texts[faq_title][en]" value="{{ $cms['texts']['faq_title']['en'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">عنوان قسم الأسئلة الشائعة (AR)</label>
+                        <input type="text" dir="rtl" name="texts[faq_title][ar]" value="{{ $cms['texts']['faq_title']['ar'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm">
+                    </div>
+                </div>
+
+                <div id="faqItemsList" class="space-y-4">
+                    @foreach(($cms['faqs'] ?? []) as $fi => $fq)
+                        <div class="faq-row p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-700">Question #{{ $fi + 1 }}</span>
+                                <button type="button" onclick="this.closest('.faq-row').remove()" class="text-xs text-rose-600 hover:underline">Remove &times;</button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <input type="text" name="faqs[{{ $fi }}][q_en]" value="{{ $fq['q_en'] ?? '' }}" placeholder="Question (EN)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium">
+                                <input type="text" dir="rtl" name="faqs[{{ $fi }}][q_ar]" value="{{ $fq['q_ar'] ?? '' }}" placeholder="السؤال (عربي)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium">
+                                <textarea name="faqs[{{ $fi }}][a_en]" rows="2" placeholder="Answer (EN)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs">{{ $fq['a_en'] ?? '' }}</textarea>
+                                <textarea dir="rtl" name="faqs[{{ $fi }}][a_ar]" rows="2" placeholder="الإجابة (عربي)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs">{{ $fq['a_ar'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
         <div class="flex items-center gap-3 pt-2">
             <button type="submit" id="saveCmsBtn" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition cursor-pointer">
                 Save Home Page Content (حفظ التغييرات)
@@ -449,6 +503,24 @@
                     (checked ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300');
             });
         });
+    });
+    // Add new FAQ row dynamically
+    let faqIdx = {{ count($cms['faqs'] ?? []) }};
+    document.getElementById('addFaqBtn')?.addEventListener('click', () => {
+        const i = faqIdx++;
+        document.getElementById('faqItemsList').insertAdjacentHTML('beforeend', `
+            <div class="faq-row p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-emerald-700">New Question</span>
+                    <button type="button" onclick="this.closest('.faq-row').remove()" class="text-xs text-rose-600 hover:underline">Remove &times;</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input type="text" name="faqs[${i}][q_en]" placeholder="Question (EN)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium">
+                    <input type="text" dir="rtl" name="faqs[${i}][q_ar]" placeholder="السؤال (عربي)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium">
+                    <textarea name="faqs[${i}][a_en]" rows="2" placeholder="Answer (EN)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"></textarea>
+                    <textarea dir="rtl" name="faqs[${i}][a_ar]" rows="2" placeholder="الإجابة (عربي)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"></textarea>
+                </div>
+            </div>`);
     });
 </script>
 @endpush
