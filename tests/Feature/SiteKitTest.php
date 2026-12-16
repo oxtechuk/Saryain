@@ -78,6 +78,17 @@ class SiteKitTest extends TestCase
             'utm_source' => 'google',
         ]);
 
+        // Unblockable server-side /wa redirector (Incognito & AdBlock proof)
+        $waRes = $this->get('/wa?p=/projects/wa-test-proj&lang=ar&src=instagram&cmp=incognito_campaign');
+        $waRes->assertStatus(302);
+        $this->assertStringStartsWith('https://wa.me/', (string) $waRes->headers->get('Location'));
+        $this->assertDatabaseHas('traffic_events', [
+            'event_type' => 'whatsapp_click',
+            'project_id' => $project->id,
+            'utm_source' => 'instagram',
+            'utm_campaign' => 'incognito_campaign',
+        ]);
+
         $adminPath = '/'.config('app.admin_path', 'lunchlab');
         $admin = User::factory()->create();
         $this->actingAs($admin)

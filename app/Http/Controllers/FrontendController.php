@@ -345,7 +345,14 @@ class FrontendController extends Controller
             $headInject .= '</script>';
         }
 
-        $assetVer = rawurlencode((string) ($settings['assets_version'] ?? '1'));
+        $mtime = max(
+            (int) @filemtime(public_path('assets/css/style.css')),
+            (int) @filemtime(public_path('assets/js/layout.js')),
+            (int) @filemtime(public_path('assets/js/pages.js')),
+            (int) @filemtime(public_path('assets/js/data.js')),
+            1
+        );
+        $assetVer = rawurlencode(((string) ($settings['assets_version'] ?? '')).'-'.$mtime);
         $html = preg_replace('/(assets\/(?:css|js)\/[a-zA-Z0-9._-]+\.(?:css|js))(?=["\'])/', '$1?v='.$assetVer, $html) ?? $html;
 
         $html = preg_replace('/<head([^>]*)>/i', "<head$1>\n  <base href=\"/\">", $html, 1) ?? $html;
@@ -353,7 +360,7 @@ class FrontendController extends Controller
 
         return response($html, 200)
             ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Cache-Control', 'public, max-age=60');
+            ->header('Cache-Control', 'no-cache, must-revalidate');
     }
 
     protected function pickLang(mixed $val, string $lang): string

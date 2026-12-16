@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OptimizationController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Api\AnalyticsApiController;
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,9 @@ use Illuminate\Support\Facades\Route;
 // SEO Sitemap & Robots
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
+// Unblockable WhatsApp Lead Redirector (records click server-side then 302 -> wa.me)
+Route::get('/wa', [AnalyticsApiController::class, 'whatsappRedirect'])->middleware('throttle:60,1')->name('whatsapp.redirect');
 
 // Public Frontend (Main Website at /)
 Route::get('/', [FrontendController::class, 'page'])->defaults('page', 'index')->name('home');

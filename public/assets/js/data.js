@@ -68,7 +68,7 @@ return http("/config");
 },
 async trackEvent(payload, useBeacon = false) {
 if (!base()) return null;
-const url = base() + "/analytics/track";
+const url = base() + "/pulse";
 const body = JSON.stringify(payload);
 if (useBeacon) {
 try {
@@ -88,7 +88,7 @@ return null;
 }
 }
 try {
-return await http("/analytics/track", { method: "POST", body });
+return await http("/pulse", { method: "POST", body });
 } catch (e) {
 return null;
 }
