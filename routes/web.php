@@ -77,6 +77,7 @@ Route::prefix($adminPath)->group(function () {
         Route::post('integrations', [IntegrationController::class, 'update'])->name('integrations.update');
 
         // Speed & Asset Optimization
+        Route::get('optimize/{action?}', fn () => redirect()->route('admin.dashboard'));
         Route::post('optimize/images', [OptimizationController::class, 'compressImages'])->name('optimize.images');
         Route::post('optimize/assets', [OptimizationController::class, 'minifyAssets'])->name('optimize.assets');
         Route::post('optimize/cache', [OptimizationController::class, 'clearCache'])->name('optimize.cache');

@@ -30,6 +30,14 @@ class OptimizationController extends Controller
     public function minifyAssets(): RedirectResponse
     {
         $result = $this->optimizer->minifyFrontendAssets();
+
+        if ($result['files'] === 0 && ($result['skipped'] ?? 0) > 0) {
+            return back()->with(
+                'success',
+                "Cache version refreshed ({$result['version']}). Note: {$result['skipped']} pre-minified files in public/assets are owned by root — run 'chown -R www:www public/assets public/uploads' on server to allow live re-writing."
+            );
+        }
+
         $beforeKb = round($result['before_bytes'] / 1024, 1);
         $afterKb = round($result['after_bytes'] / 1024, 1);
         $pct = $result['before_bytes'] > 0

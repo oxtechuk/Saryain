@@ -28,6 +28,12 @@ class PerformanceOptimizer
             return ['compressed' => false, 'before' => 0, 'after' => 0, 'saved' => 0];
         }
 
+        if (! is_writable($absolutePath) && ! is_writable(dirname($absolutePath))) {
+            $sz = filesize($absolutePath) ?: 0;
+
+            return ['compressed' => false, 'before' => $sz, 'after' => $sz, 'saved' => 0];
+        }
+
         $before = filesize($absolutePath) ?: 0;
         if ($before < 8192) {
             return ['compressed' => false, 'before' => $before, 'after' => $before, 'saved' => 0];
@@ -196,17 +202,26 @@ class PerformanceOptimizer
         $publicRoot = public_path('assets');
 
         $filesProcessed = 0;
+        $skippedReadonly = 0;
         $beforeTotal = 0;
         $afterTotal = 0;
 
         if (! is_dir($sourceRoot)) {
-            return ['files' => 0, 'before_bytes' => 0, 'after_bytes' => 0, 'saved_bytes' => 0, 'version' => (string) time()];
+            return ['files' => 0, 'skipped' => 0, 'before_bytes' => 0, 'after_bytes' => 0, 'saved_bytes' => 0, 'version' => (string) time()];
         }
 
         foreach (File::allFiles($sourceRoot) as $file) {
             $relPath = str_replace('\\', '/', $file->getRelativePathname());
             $destPath = $publicRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relPath);
-            File::ensureDirectoryExists(dirname($destPath));
+            $destDir = dirname($destPath);
+
+            try {
+                File::ensureDirectoryExists($destDir);
+            } catch (\Throwable) {
+                $skippedReadonly++;
+
+                continue;
+            }
 
             $raw = File::get($file->getPathname());
             $before = strlen($raw);
@@ -220,7 +235,25 @@ class PerformanceOptimizer
                 $out = $raw;
             }
 
-            File::put($destPath, $out);
+            // On Linux, if a file is root-owned after `git pull` as root, unlinking when parent dir is writable allows recreating it cleanly
+            if (is_file($destPath) && ! is_writable($destPath) && is_writable($destDir)) {
+                @unlink($destPath);
+            }
+
+            if ((is_file($destPath) && ! is_writable($destPath)) || (! is_file($destPath) && ! is_writable($destDir))) {
+                $skippedReadonly++;
+
+                continue;
+            }
+
+            $written = @file_put_contents($destPath, $out);
+            if ($written === false) {
+                $skippedReadonly++;
+
+                continue;
+            }
+
+            @chmod($destPath, 0664);
             $after = strlen($out);
 
             $filesProcessed++;
@@ -238,6 +271,7 @@ class PerformanceOptimizer
 
         return [
             'files' => $filesProcessed,
+            'skipped' => $skippedReadonly,
             'before_bytes' => $beforeTotal,
             'after_bytes' => $afterTotal,
             'saved_bytes' => max(0, $beforeTotal - $afterTotal),
