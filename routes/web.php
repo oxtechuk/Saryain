@@ -58,10 +58,11 @@ Route::prefix($adminPath)->group(function () {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
-        // Enquiries Inbox
+        // Enquiries & WhatsApp Leads Inbox
         Route::get('enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
         Route::patch('enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('enquiries.update');
         Route::delete('enquiries/{enquiry}', [EnquiryController::class, 'destroy'])->name('enquiries.destroy');
+        Route::delete('enquiries/whatsapp/{event}', [EnquiryController::class, 'destroyWhatsapp'])->name('enquiries.whatsapp.destroy');
 
         // Traffic Analytics
         Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');

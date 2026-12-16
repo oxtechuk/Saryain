@@ -170,12 +170,30 @@ const msg = I18N.lang === "ar"
 const href = `https://wa.me/${raw}?text=${encodeURIComponent(msg)}`;
 const label = I18N.lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp";
 return `
-<a class="wa-float" href="${href}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}"
-onclick="if(window.fbq)fbq('track','Contact');if(window.gtag)gtag('event','whatsapp_click');">
+<a class="wa-float" href="${href}" data-wa-num="${esc(raw)}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}"
+onclick="window.UI&&UI.onWhatsAppClick(this)">
 <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
 <path d="M16.04 2.67C8.69 2.67 2.72 8.64 2.72 15.99c0 2.35.61 4.64 1.78 6.66L2.6 29.33l6.85-1.8a13.28 13.28 0 0 0 6.59 1.75h.01c7.35 0 13.32-5.97 13.32-13.32 0-3.56-1.39-6.9-3.9-9.41a13.24 13.24 0 0 0-9.43-3.88zm7.74 18.89c-.33.93-1.92 1.78-2.66 1.89-.68.1-1.54.14-2.49-.16-.57-.18-1.31-.42-2.25-.83-3.96-1.71-6.55-5.71-6.75-5.98-.2-.26-1.61-2.14-1.61-4.08s1.02-2.9 1.38-3.3c.36-.39.79-.49 1.05-.49h.76c.24 0 .57-.09.89.68.33.79 1.12 2.74 1.22 2.94.1.2.17.43.03.69-.13.26-.2.43-.39.66-.2.23-.42.51-.6.69-.2.2-.41.41-.17.81.23.39 1.03 1.7 2.22 2.75 1.52 1.35 2.81 1.77 3.21 1.97.39.2.63.17.86-.1.23-.26.99-1.15 1.25-1.55.26-.39.53-.33.89-.2.36.13 2.31 1.09 2.71 1.29.39.2.66.3.76.46.1.17.1.96-.23 1.89z"/>
 </svg>
 </a>`;
+}
+function onWhatsAppClick(anchor) {
+try {
+if (window.API && API.trackWhatsAppClick) API.trackWhatsAppClick();
+if (window.fbq) fbq("track", "Contact", { content_name: "whatsapp_float" });
+if (window.gtag) gtag("event", "whatsapp_click", { page_path: location.pathname });
+const raw = anchor && anchor.dataset ? anchor.dataset.waNum : "";
+const crumb = document.getElementById("crumbCurrent");
+if (raw && crumb && location.pathname.includes("/projects/")) {
+const pName = (crumb.textContent || "").trim();
+if (pName) {
+const text = I18N.lang === "ar"
+? `مرحباً، أود الاستفسار عن مشروع: ${pName}`
+: `Hello, I would like to enquire about project: ${pName}`;
+anchor.href = `https://wa.me/${raw}?text=${encodeURIComponent(text)}`;
+}
+}
+} catch (e) {}
 }
 const io = "IntersectionObserver" in window
 ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" })
@@ -221,5 +239,5 @@ if (!raf) raf = requestAnimationFrame(updateDots);
 }, { passive: true });
 }
 }
-window.UI = { icon, esc, img, pageUrl, projectUrl, mapsUrl, catLabel, svcTitle, svcDesc, projectCard, statusBadge, observeReveal, mountLayout };
+window.UI = { icon, esc, img, pageUrl, projectUrl, mapsUrl, catLabel, svcTitle, svcDesc, projectCard, statusBadge, observeReveal, mountLayout, onWhatsAppClick };
 })();

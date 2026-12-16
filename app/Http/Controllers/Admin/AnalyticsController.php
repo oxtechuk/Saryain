@@ -26,14 +26,16 @@ class AnalyticsController extends Controller
             'pageviews' => (clone $baseQuery)->whereIn('event_type', ['pageview', 'project_view'])->count(),
             'unique_visitors' => (clone $baseQuery)->distinct('visitor_hash')->count('visitor_hash'),
             'sessions' => (clone $baseQuery)->distinct('session_id')->count('session_id'),
-            'conversions' => (clone $baseQuery)->where('event_type', 'enquiry')->count(),
+            'conversions' => (clone $baseQuery)->whereIn('event_type', ['enquiry', 'whatsapp_click'])->count(),
+            'whatsapp_clicks' => (clone $baseQuery)->where('event_type', 'whatsapp_click')->count(),
+            'form_enquiries' => (clone $baseQuery)->where('event_type', 'enquiry')->count(),
         ];
 
         $rawDaily = (clone $baseQuery)
             ->select(
-                DB::raw("DATE(created_at) as day"),
-                DB::raw("COUNT(*) as views"),
-                DB::raw("COUNT(DISTINCT visitor_hash) as visitors")
+                DB::raw('DATE(created_at) as day'),
+                DB::raw('COUNT(*) as views'),
+                DB::raw('COUNT(DISTINCT visitor_hash) as visitors')
             )
             ->groupBy('day')
             ->orderBy('day')

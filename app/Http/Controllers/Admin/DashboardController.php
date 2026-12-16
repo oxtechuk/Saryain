@@ -27,6 +27,8 @@ class DashboardController extends Controller
         $newEnquiries = Enquiry::where('status', 'new')->count();
         $totalEnquiries = Enquiry::count();
         $totalMedia = MediaItem::count();
+        $whatsappClicks = TrafficEvent::where('event_type', 'whatsapp_click')->count();
+        $whatsappUnique = TrafficEvent::where('event_type', 'whatsapp_click')->distinct('visitor_hash')->count('visitor_hash');
 
         // Daily pageviews & unique visitors for Chart.js
         $rawDaily = TrafficEvent::query()
@@ -67,6 +69,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $recentWhatsappLeads = TrafficEvent::query()
+            ->with('project:id,slug,title')
+            ->where('event_type', 'whatsapp_click')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
         $integrationsStatus = [
             'ga4' => ! empty(SiteSetting::getValue('google_ga4_id')),
             'gtm' => ! empty(SiteSetting::getValue('google_gtm_id')),
@@ -90,6 +100,9 @@ class DashboardController extends Controller
             'devices',
             'topProjects',
             'recentEnquiries',
+            'recentWhatsappLeads',
+            'whatsappClicks',
+            'whatsappUnique',
             'integrationsStatus',
             'optimizerStatus'
         ));

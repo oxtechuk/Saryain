@@ -12,7 +12,7 @@
 
 @section('content')
     <!-- KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="text-xs text-slate-500">Total Projects</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ $totalProjects }}</div>
@@ -23,11 +23,19 @@
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ number_format($totalViews) }}</div>
             <div class="text-xs text-slate-500 mt-1">{{ number_format($uniqueVisitors) }} unique visitors</div>
         </div>
-        <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
-            <div class="text-xs text-slate-500">Enquiries</div>
+        <a href="{{ route('admin.enquiries.index', ['tab' => 'whatsapp']) }}" class="bg-white shadow-sm border border-emerald-200 hover:border-emerald-400 rounded-xl p-5 transition block">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-medium text-emerald-700">WhatsApp Leads (ضغطات واتساب)</div>
+                <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs font-bold">W</span>
+            </div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($whatsappClicks) }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ number_format($whatsappUnique) }} unique clickers &rarr;</div>
+        </a>
+        <a href="{{ route('admin.enquiries.index') }}" class="bg-white shadow-sm border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition block">
+            <div class="text-xs text-slate-500">Form Enquiries</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ $totalEnquiries }}</div>
             <div class="text-xs text-amber-600 mt-1">{{ $newEnquiries }} unread</div>
-        </div>
+        </a>
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="text-xs text-slate-500">Media Library</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ $totalMedia }}</div>
@@ -107,7 +115,7 @@
     </div>
 
     <!-- Bottom Tables -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Top Viewed Projects</h2>
@@ -138,7 +146,7 @@
                     <div class="flex items-center justify-between py-2 border-b border-slate-200 last:border-0">
                         <div>
                             <div class="text-sm font-medium text-slate-900">{{ $enquiry->name }}</div>
-                            <div class="text-xs text-slate-500">{{ $enquiry->email }} &bull; {{ ucfirst($enquiry->service ?? 'general') }}</div>
+                            <div class="text-xs text-slate-500">{{ $enquiry->phone ?: $enquiry->email }} &bull; {{ ucfirst($enquiry->service ?? 'general') }}</div>
                         </div>
                         <span class="text-xs px-2 py-0.5 rounded-full {{ $enquiry->status === 'new' ? 'bg-amber-500/20 text-amber-700' : 'bg-slate-100 text-slate-600' }}">
                             {{ ucfirst($enquiry->status) }}
@@ -146,6 +154,38 @@
                     </div>
                 @empty
                     <p class="text-xs text-slate-500">No enquiries yet.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="bg-white shadow-sm border border-emerald-200 rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-semibold text-slate-900">Recent WhatsApp Leads (ضغطات الواتساب)</h2>
+                <a href="{{ route('admin.enquiries.index', ['tab' => 'whatsapp']) }}" class="text-xs text-emerald-600 hover:underline">All Clicks &rarr;</a>
+            </div>
+            <div class="space-y-3">
+                @forelse($recentWhatsappLeads as $wa)
+                    @php
+                        $pTitle = $wa->project ? ($wa->project->title['en'] ?? $wa->project->slug) : null;
+                        $srcLabel = $wa->utm_source
+                            ? ($wa->utm_source . ($wa->utm_campaign ? ' / ' . $wa->utm_campaign : ''))
+                            : ($wa->referrer ? (parse_url($wa->referrer, PHP_URL_HOST) ?: 'Referral') : 'Direct');
+                    @endphp
+                    <div class="flex items-start justify-between gap-2 py-2 border-b border-slate-200 last:border-0">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-slate-900 truncate">
+                                {{ $pTitle ?: ($wa->path === '/' ? 'Home Page (/)' : $wa->path) }}
+                            </div>
+                            <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                                {{ ucfirst($wa->device_type ?? 'device') }} ({{ $wa->os ?? '-' }}) &bull; <span class="text-emerald-700 font-medium">{{ $srcLabel }}</span>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            {{ $wa->created_at?->diffForHumans(null, true) ?? 'now' }}
+                        </span>
+                    </div>
+                @empty
+                    <p class="text-xs text-slate-500">No WhatsApp clicks recorded yet.</p>
                 @endforelse
             </div>
         </div>

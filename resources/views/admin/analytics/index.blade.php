@@ -15,7 +15,7 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
             <div class="text-xs text-slate-500">Page Views ({{ $days }}d)</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ number_format($summary['pageviews']) }}</div>
@@ -28,9 +28,13 @@
             <div class="text-xs text-slate-500">Sessions</div>
             <div class="text-2xl font-bold text-slate-900 mt-1">{{ number_format($summary['sessions']) }}</div>
         </div>
+        <a href="{{ route('admin.enquiries.index', ['tab' => 'whatsapp']) }}" class="bg-white shadow-sm border border-emerald-200 hover:border-emerald-400 rounded-xl p-5 transition block">
+            <div class="text-xs font-medium text-emerald-700">WhatsApp Clicks ({{ $days }}d)</div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($summary['whatsapp_clicks']) }}</div>
+        </a>
         <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-5">
-            <div class="text-xs text-slate-500">Lead Conversions</div>
-            <div class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($summary['conversions']) }}</div>
+            <div class="text-xs text-slate-500">Total Conversions (Forms + WA)</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">{{ number_format($summary['conversions']) }}</div>
         </div>
     </div>
 

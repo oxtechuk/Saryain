@@ -5,16 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\TrafficEvent;
+use App\Services\MetaConversionsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class AnalyticsApiController extends Controller
 {
-    public function track(Request $request): JsonResponse
+    public function track(Request $request, MetaConversionsService $metaCapi): JsonResponse
     {
         $validated = $request->validate([
-            'event_type' => ['nullable', 'string', 'in:pageview,project_view,enquiry,custom'],
+            'event_type' => ['nullable', 'string', 'in:pageview,project_view,enquiry,whatsapp_click,custom'],
             'path' => ['required', 'string', 'max:500'],
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'project_slug' => ['nullable', 'string', 'max:200'],
@@ -27,13 +28,17 @@ class AnalyticsApiController extends Controller
         ]);
 
         $projectId = $validated['project_id'] ?? null;
-        if (! $projectId && ! empty($validated['project_slug'])) {
-            $projectId = Project::query()->where('slug', $validated['project_slug'])->value('id');
+        $slug = $validated['project_slug'] ?? null;
+        if (! $slug && preg_match('#/projects/([^/?\#]+)#', $validated['path'], $m)) {
+            $slug = urldecode($m[1]);
+        }
+        if (! $projectId && ! empty($slug)) {
+            $projectId = Project::query()->where('slug', $slug)->value('id');
         }
 
         $ua = (string) $request->userAgent();
         $sessionId = $validated['session_id'] ?? $request->header('X-Session-Id') ?? Str::uuid()->toString();
-        $visitorHash = hash('sha256', ($request->ip() ?? '0.0.0.0') . '|' . $ua);
+        $visitorHash = hash('sha256', ($request->ip() ?? '0.0.0.0').'|'.$ua);
 
         $event = TrafficEvent::create([
             'event_type' => $validated['event_type'] ?? ($projectId ? 'project_view' : 'pageview'),
@@ -52,6 +57,26 @@ class AnalyticsApiController extends Controller
             'created_at' => now(),
         ]);
 
+        if ($event->event_type === 'whatsapp_click') {
+            try {
+                $metaCapi->sendEvent(
+                    'Contact',
+                    [
+                        'ip' => $request->ip(),
+                        'user_agent' => $ua,
+                    ],
+                    [
+                        'content_name' => 'whatsapp_button',
+                        'content_category' => $event->path,
+                        'language' => $event->lang,
+                    ],
+                    $validated['referrer'] ?? $request->headers->get('referer')
+                );
+            } catch (\Throwable) {
+                // Do not block tracking if external CAPI call fails
+            }
+        }
+
         return response()->json([
             'ok' => true,
             'event_id' => $event->id,
@@ -67,25 +92,46 @@ class AnalyticsApiController extends Controller
         if (str_contains($lower, 'mobile') || str_contains($lower, 'android') || str_contains($lower, 'iphone')) {
             return 'mobile';
         }
+
         return 'desktop';
     }
 
     protected function detectBrowser(string $ua): string
     {
-        if (str_contains($ua, 'Edg')) return 'Edge';
-        if (str_contains($ua, 'Chrome')) return 'Chrome';
-        if (str_contains($ua, 'Firefox')) return 'Firefox';
-        if (str_contains($ua, 'Safari')) return 'Safari';
+        if (str_contains($ua, 'Edg')) {
+            return 'Edge';
+        }
+        if (str_contains($ua, 'Chrome')) {
+            return 'Chrome';
+        }
+        if (str_contains($ua, 'Firefox')) {
+            return 'Firefox';
+        }
+        if (str_contains($ua, 'Safari')) {
+            return 'Safari';
+        }
+
         return 'Other';
     }
 
     protected function detectOs(string $ua): string
     {
-        if (str_contains($ua, 'Windows')) return 'Windows';
-        if (str_contains($ua, 'Mac OS')) return 'macOS';
-        if (str_contains($ua, 'Android')) return 'Android';
-        if (str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) return 'iOS';
-        if (str_contains($ua, 'Linux')) return 'Linux';
+        if (str_contains($ua, 'Windows')) {
+            return 'Windows';
+        }
+        if (str_contains($ua, 'Mac OS')) {
+            return 'macOS';
+        }
+        if (str_contains($ua, 'Android')) {
+            return 'Android';
+        }
+        if (str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) {
+            return 'iOS';
+        }
+        if (str_contains($ua, 'Linux')) {
+            return 'Linux';
+        }
+
         return 'Other';
     }
 }

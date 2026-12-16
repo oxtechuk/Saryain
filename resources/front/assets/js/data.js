@@ -80,13 +80,82 @@ window.APP_CONFIG = {
       return http("/config");
     },
 
-    async trackEvent(payload) {
+    async trackEvent(payload, useBeacon = false) {
       if (!base()) return null;
+      const url = base() + "/analytics/track";
+      const body = JSON.stringify(payload);
+      if (useBeacon) {
+        try {
+          if (navigator.sendBeacon) {
+            const blob = new Blob([body], { type: "application/json" });
+            if (navigator.sendBeacon(url, blob)) return true;
+          }
+          fetch(url, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body,
+            keepalive: true,
+          }).catch(() => {});
+          return true;
+        } catch (e) {
+          return null;
+        }
+      }
       try {
-        return await http("/analytics/track", { method: "POST", body: JSON.stringify(payload) });
+        return await http("/analytics/track", { method: "POST", body });
       } catch (e) {
         return null;
       }
+    },
+
+    getSessionContext() {
+      let sid = "";
+      let ref = document.referrer || null;
+      let utm_source = null, utm_medium = null, utm_campaign = null;
+      const sp = new URLSearchParams(location.search);
+      try {
+        sid = sessionStorage.getItem("sk_sid") || "";
+        if (!sid) {
+          sid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)) + "-" + Date.now();
+          sessionStorage.setItem("sk_sid", sid);
+        }
+        if (sp.get("utm_source")) sessionStorage.setItem("sk_utm_source", sp.get("utm_source"));
+        if (sp.get("utm_medium")) sessionStorage.setItem("sk_utm_medium", sp.get("utm_medium"));
+        if (sp.get("utm_campaign")) sessionStorage.setItem("sk_utm_campaign", sp.get("utm_campaign"));
+        if (ref && !ref.includes(location.host) && !sessionStorage.getItem("sk_init_ref")) {
+          sessionStorage.setItem("sk_init_ref", ref);
+        }
+        utm_source = sp.get("utm_source") || sessionStorage.getItem("sk_utm_source") || null;
+        utm_medium = sp.get("utm_medium") || sessionStorage.getItem("sk_utm_medium") || null;
+        utm_campaign = sp.get("utm_campaign") || sessionStorage.getItem("sk_utm_campaign") || null;
+        ref = (ref && !ref.includes(location.host)) ? ref : (sessionStorage.getItem("sk_init_ref") || ref || null);
+      } catch (e) {}
+      const pathMatch = location.pathname.match(/\/projects\/([^/]+)\/?$/);
+      const slug = sp.get("id") || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
+      return {
+        sid,
+        slug,
+        referrer: ref,
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        lang: (window.I18N && I18N.lang) || "en",
+      };
+    },
+
+    trackWhatsAppClick(extraPath) {
+      const ctx = API.getSessionContext();
+      return API.trackEvent({
+        event_type: "whatsapp_click",
+        path: extraPath || (location.pathname + location.search),
+        project_slug: ctx.slug,
+        session_id: ctx.sid,
+        referrer: ctx.referrer,
+        utm_source: ctx.utm_source,
+        utm_medium: ctx.utm_medium,
+        utm_campaign: ctx.utm_campaign,
+        lang: ctx.lang,
+      }, true);
     },
 
     async syncConfig() {
@@ -219,24 +288,17 @@ window.APP_CONFIG = {
 
     async bootstrapTracking() {
       if (!base()) return;
-      let sid = sessionStorage.getItem("sk_sid");
-      if (!sid) {
-        sid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)) + "-" + Date.now();
-        sessionStorage.setItem("sk_sid", sid);
-      }
-      const sp = new URLSearchParams(location.search);
-      const pathMatch = location.pathname.match(/\/projects\/([^/]+)\/?$/);
-      const slug = sp.get("id") || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
+      const ctx = API.getSessionContext();
       API.trackEvent({
-        event_type: slug ? "project_view" : "pageview",
+        event_type: ctx.slug ? "project_view" : "pageview",
         path: location.pathname + location.search,
-        project_slug: slug,
-        session_id: sid,
-        referrer: document.referrer || null,
-        utm_source: sp.get("utm_source"),
-        utm_medium: sp.get("utm_medium"),
-        utm_campaign: sp.get("utm_campaign"),
-        lang: (window.I18N && I18N.lang) || "en",
+        project_slug: ctx.slug,
+        session_id: ctx.sid,
+        referrer: ctx.referrer,
+        utm_source: ctx.utm_source,
+        utm_medium: ctx.utm_medium,
+        utm_campaign: ctx.utm_campaign,
+        lang: ctx.lang,
       });
     },
   };

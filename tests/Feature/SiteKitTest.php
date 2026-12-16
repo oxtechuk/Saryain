@@ -53,6 +53,38 @@ class SiteKitTest extends TestCase
             'path' => '/projects',
             'lang' => 'en',
         ])->assertCreated()->assertJson(['ok' => true]);
+
+        $project = Project::create([
+            'slug' => 'wa-test-proj',
+            'category' => 'solar',
+            'status' => 'completed',
+            'title' => ['en' => 'WA Solar Plant', 'ar' => 'محطة شمسية'],
+            'summary' => ['en' => 'Summary', 'ar' => 'ملخص'],
+            'description' => ['en' => 'Desc', 'ar' => 'وصف'],
+            'city' => ['en' => 'Abu Dhabi', 'ar' => 'أبوظبي'],
+        ]);
+
+        $this->postJson('/api/analytics/track', [
+            'event_type' => 'whatsapp_click',
+            'path' => '/projects/wa-test-proj',
+            'utm_source' => 'google',
+            'utm_campaign' => 'uae_solar',
+            'lang' => 'ar',
+        ])->assertCreated()->assertJson(['ok' => true]);
+
+        $this->assertDatabaseHas('traffic_events', [
+            'event_type' => 'whatsapp_click',
+            'project_id' => $project->id,
+            'utm_source' => 'google',
+        ]);
+
+        $adminPath = '/'.config('app.admin_path', 'lunchlab');
+        $admin = User::factory()->create();
+        $this->actingAs($admin)
+            ->get($adminPath.'/enquiries?tab=whatsapp')
+            ->assertOk()
+            ->assertSee('WA Solar Plant')
+            ->assertSee('uae_solar');
     }
 
     public function test_api_config_exposes_google_and_meta_ids_without_secret_token(): void
