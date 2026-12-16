@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Leads & WhatsApp')
 @section('header', 'Leads Inbox & WhatsApp Clicks (الاستفسارات وليدز الواتساب)')
