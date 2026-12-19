@@ -102,7 +102,7 @@
                 </div>
             @endif
 
-            @if($errors->any())
+            @if($errors->any() && ! View::hasSection('hide_global_errors'))
                 <div class="mb-5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach($errors->all() as $error)

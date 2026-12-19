@@ -6,10 +6,38 @@
 @push('head')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        .field-badge { display:inline-block; margin-inline-start:.35rem; padding:0 .4rem; border-radius:9999px; font-size:10px; font-weight:600; line-height:1.1rem; vertical-align:middle; }
+        .field-badge-required { background:#ffe4e6; color:#be123c; }
+        .field-badge-optional { background:#f1f5f9; color:#64748b; }
+        .field-invalid { border-color:#e11d48 !important; background:#fff1f2 !important; box-shadow:0 0 0 2px rgba(225,29,72,.15); }
+        .field-error-msg { margin-top:.25rem; font-size:11px; color:#e11d48; font-weight:500; }
+        .tab-error-dot { display:inline-flex; align-items:center; justify-content:center; min-width:1.1rem; height:1.1rem; margin-inline-start:.35rem; padding:0 .25rem; border-radius:9999px; background:#e11d48; color:#fff; font-size:10px; }
+    </style>
 @endpush
+
+@section('hide_global_errors', '1')
 
 @section('content')
 <div class="max-w-6xl">
+    <!-- Required / Optional legend -->
+    <div class="mb-4 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex flex-wrap items-center gap-x-4 gap-y-1" dir="rtl">
+        <span class="font-semibold">دليل الحقول:</span>
+        <span><span class="field-badge field-badge-required">مطلوب</span> لازم يتملى قبل الحفظ</span>
+        <span><span class="field-badge field-badge-optional">اختياري</span> ممكن تسيبه فاضي</span>
+        <span class="text-sky-700">الحقول المطلوبة كلها في تبويب «1. Basic &amp; Bilingual». لو الحقل العربي فاضي هيتنسخ من الإنجليزي تلقائياً.</span>
+    </div>
+
+    <!-- Missing / invalid fields summary (filled by JS) -->
+    <div id="formErrorSummary" class="{{ $errors->any() ? '' : 'hidden' }} mb-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm" dir="rtl" role="alert">
+        <p class="font-semibold mb-2">⚠️ مينفعش يتحفظ — في حقول ناقصة أو غلط (اضغط على أي حقل عشان تروحله):</p>
+        <ul id="formErrorList" class="list-disc pr-5 space-y-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+
     <!-- Tab Navigation -->
     <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 pb-3" id="projectTabs">
         <button type="button" data-tab="basic" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white">1. Basic &amp; Bilingual</button>
@@ -20,7 +48,7 @@
 
     <form id="projectForm" method="POST"
           action="{{ $project->exists ? route('admin.projects.update', $project) : route('admin.projects.store') }}"
-          enctype="multipart/form-data"
+          enctype="multipart/form-data" novalidate
           class="space-y-6">
         @csrf
         @if($project->exists)
@@ -33,7 +61,7 @@
                 <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-3">Classification &amp; Visibility</h2>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">Category *</label>
+                        <label class="block text-xs text-slate-500 mb-1">Category</label>
                         <input type="text" name="category" list="categoryOptions" value="{{ old('category', $project->category) }}" required
                                placeholder="Select or type category"
                                class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
@@ -44,15 +72,15 @@
                         </datalist>
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">Status *</label>
-                        <select name="status" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
+                        <label class="block text-xs text-slate-500 mb-1">Status</label>
+                        <select name="status" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
                             <option value="completed" @selected(old('status', $project->status) === 'completed')>Completed</option>
                             <option value="ongoing" @selected(old('status', $project->status) === 'ongoing')>Ongoing</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs text-slate-500 mb-1">Year</label>
-                        <input type="number" name="year" value="{{ old('year', $project->year) }}"
+                        <input type="number" name="year" min="1990" max="2100" value="{{ old('year', $project->year) }}"
                                class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
                     </div>
                     <div>
@@ -90,7 +118,7 @@
                 <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-3">Bilingual Content (English &amp; Arabic)</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">Title (EN) *</label>
+                        <label class="block text-xs text-slate-500 mb-1">Title (EN)</label>
                         <input type="text" id="titleEnInput" name="title_en" value="{{ old('title_en', $project->title['en'] ?? '') }}" required
                                class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
                     </div>
@@ -100,7 +128,7 @@
                                class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">Summary (EN) *</label>
+                        <label class="block text-xs text-slate-500 mb-1">Summary (EN)</label>
                         <textarea name="summary_en" rows="2" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">{{ old('summary_en', $project->summary['en'] ?? '') }}</textarea>
                     </div>
                     <div>
@@ -108,7 +136,7 @@
                         <textarea dir="rtl" name="summary_ar" rows="2" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">{{ old('summary_ar', $project->summary['ar'] ?? '') }}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">Description (EN) *</label>
+                        <label class="block text-xs text-slate-500 mb-1">Description (EN)</label>
                         <textarea name="description_en" rows="4" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">{{ old('description_en', $project->description['en'] ?? '') }}</textarea>
                     </div>
                     <div>
@@ -116,7 +144,7 @@
                         <textarea dir="rtl" name="description_ar" rows="4" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">{{ old('description_ar', $project->description['ar'] ?? '') }}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 mb-1">City (EN) *</label>
+                        <label class="block text-xs text-slate-500 mb-1">City (EN)</label>
                         <input type="text" id="cityEnInput" name="city_en" value="{{ old('city_en', $project->city['en'] ?? '') }}" required
                                class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900">
                     </div>
@@ -187,7 +215,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="drop-zone border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 text-center transition">
-                        <label class="block text-xs font-medium text-slate-700 mb-2">Cover Image (1400Ã—800 recommended)</label>
+                        <label class="block text-xs font-medium text-slate-700 mb-2">Cover Image (1400×800 recommended)</label>
                         <input type="file" id="coverFileInput" name="cover_file" accept="image/*" class="w-full text-xs text-slate-500">
                         <div id="coverPreview" class="mt-3 flex justify-center">
                             @if($project->cover_url)
@@ -305,7 +333,7 @@
                                     @csrf @method('DELETE')
                                     <input type="hidden" name="media_type" value="gallery">
                                     <input type="hidden" name="index" value="{{ $idx }}">
-                                    <button type="submit" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px]">âœ•</button>
+                                    <button type="submit" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px]">✕</button>
                                 </form>
                             </div>
                         @endforeach
@@ -373,19 +401,20 @@
     });
     map.on('click', e => setPin(e.latlng.lat, e.latlng.lng, map.getZoom()));
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.className = b === btn
-                    ? 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
-                    : 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-white shadow-sm text-slate-700 border border-slate-200';
-            });
-            document.querySelectorAll('.tab-panel').forEach(p => {
-                p.classList.toggle('hidden', p.dataset.panel !== target);
-            });
-            if (target === 'map') setTimeout(() => map.invalidateSize(), 100);
+    function switchTab(target) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = b.dataset.tab === target
+                ? 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+                : 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-white shadow-sm text-slate-700 border border-slate-200';
         });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('hidden', p.dataset.panel !== target);
+        });
+        if (target === 'map') setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     // 2. OpenStreetMap Nominatim Geocoding Search
@@ -450,8 +479,126 @@
         });
     });
 
-    // 6. Upload Progress Bar via XHR
-    document.getElementById('projectForm').addEventListener('submit', function (e) {
+    // 6. Required / Optional badges (driven by the `required` attribute)
+    const projectForm = document.getElementById('projectForm');
+    const fieldSelector = 'input:not([type=hidden]):not([type=checkbox]), select, textarea';
+
+    projectForm.querySelectorAll('label.block').forEach(label => {
+        const field = label.parentElement.querySelector(fieldSelector);
+        if (!field) return;
+        label.dataset.text = label.textContent.trim();
+        const badge = document.createElement('span');
+        badge.className = 'field-badge ' + (field.required ? 'field-badge-required' : 'field-badge-optional');
+        badge.textContent = field.required ? 'مطلوب' : 'اختياري';
+        label.appendChild(badge);
+    });
+
+    // 7. Error display: marks fields, counts errors per tab, lists them in the summary box
+    function fieldLabel(field) {
+        const label = field.parentElement.querySelector('label.block');
+        return (label && label.dataset.text) || field.placeholder || field.name;
+    }
+
+    function clearFieldError(field) {
+        field.classList.remove('field-invalid');
+        const msg = field.parentElement.querySelector('.field-error-msg[data-for="' + field.name + '"]');
+        if (msg) msg.remove();
+    }
+
+    function showErrors(errors) {
+        projectForm.querySelectorAll('.field-invalid').forEach(f => f.classList.remove('field-invalid'));
+        projectForm.querySelectorAll('.field-error-msg').forEach(m => m.remove());
+        document.querySelectorAll('.tab-error-dot').forEach(d => d.remove());
+
+        const summary = document.getElementById('formErrorSummary');
+        const list = document.getElementById('formErrorList');
+        list.innerHTML = '';
+        const tabCounts = {};
+        let firstTab = null;
+
+        Object.entries(errors).forEach(([key, messages]) => {
+            const name = key.replace(/\.\d+$/, '[]');
+            const field = projectForm.querySelector('[name="' + name + '"]');
+            const message = Array.isArray(messages) ? messages[0] : messages;
+            const li = document.createElement('li');
+
+            if (!field) {
+                li.textContent = message;
+                list.appendChild(li);
+                return;
+            }
+
+            const panel = field.closest('.tab-panel');
+            const tab = panel ? panel.dataset.panel : null;
+            const tabBtn = tab ? document.querySelector('.tab-btn[data-tab="' + tab + '"]') : null;
+            if (tab) {
+                tabCounts[tab] = (tabCounts[tab] || 0) + 1;
+                firstTab = firstTab || tab;
+            }
+
+            field.classList.add('field-invalid');
+            const msg = document.createElement('p');
+            msg.className = 'field-error-msg';
+            msg.dataset.for = field.name;
+            msg.textContent = message;
+            field.insertAdjacentElement('afterend', msg);
+
+            const link = document.createElement('a');
+            link.href = '#';
+            link.className = 'underline hover:text-rose-950';
+            link.textContent = (tabBtn ? tabBtn.textContent.trim() + ' ← ' : '') + fieldLabel(field) + ': ' + message;
+            link.addEventListener('click', ev => {
+                ev.preventDefault();
+                if (tab) switchTab(tab);
+                field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => field.focus(), 300);
+            });
+            li.appendChild(link);
+            list.appendChild(li);
+        });
+
+        Object.entries(tabCounts).forEach(([tab, count]) => {
+            const btn = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+            if (btn) btn.insertAdjacentHTML('beforeend', '<span class="tab-error-dot">' + count + '</span>');
+        });
+
+        summary.classList.remove('hidden');
+        if (firstTab) switchTab(firstTab);
+        summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function collectClientErrors() {
+        const errors = {};
+        projectForm.querySelectorAll(fieldSelector).forEach(field => {
+            if (field.required && !field.value.trim()) {
+                errors[field.name] = ['ناقص — الحقل ده مطلوب لازم تملاه'];
+            } else if (field.value && !field.checkValidity()) {
+                errors[field.name] = [field.validationMessage];
+            }
+        });
+        return errors;
+    }
+
+    projectForm.querySelectorAll(fieldSelector).forEach(field => {
+        field.addEventListener('input', () => clearFieldError(field));
+        field.addEventListener('change', () => clearFieldError(field));
+    });
+
+    const serverErrors = @json($errors->toArray());
+    if (Object.keys(serverErrors).length) {
+        showErrors(serverErrors);
+    }
+
+    // 8. Submit: client-side check first, then Upload Progress Bar via XHR when files are attached
+    projectForm.addEventListener('submit', function (e) {
+        const clientErrors = collectClientErrors();
+        if (Object.keys(clientErrors).length) {
+            e.preventDefault();
+            showErrors(clientErrors);
+            return;
+        }
+        document.getElementById('formErrorSummary').classList.add('hidden');
+
         const hasFiles = document.getElementById('videoFilesInput').files.length > 0 || document.getElementById('galleryFilesInput').files.length > 0;
         if (!hasFiles) return;
         e.preventDefault();
@@ -459,8 +606,9 @@
         const wrap = document.getElementById('uploadProgressWrap');
         const bar = document.getElementById('uploadProgressBar');
         const pct = document.getElementById('uploadProgressPct');
+        const submitBtn = document.getElementById('submitBtn');
         wrap.classList.remove('hidden');
-        document.getElementById('submitBtn').disabled = true;
+        submitBtn.disabled = true;
 
         xhr.upload.addEventListener('progress', ev => {
             if (ev.lengthComputable) {
@@ -469,15 +617,35 @@
                 pct.textContent = p + '%';
             }
         });
+        const resetUploadUi = () => {
+            submitBtn.disabled = false;
+            wrap.classList.add('hidden');
+            bar.style.width = '0%';
+            pct.textContent = '0%';
+        };
         xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 400) {
                 window.location.href = xhr.responseURL || '{{ route('admin.projects.index') }}';
+                return;
+            }
+            resetUploadUi();
+            if (xhr.status === 422) {
+                let payload = {};
+                try { payload = JSON.parse(xhr.responseText); } catch (err) {}
+                showErrors(payload.errors || { _form: [payload.message || 'البيانات غير صحيحة.'] });
+            } else if (xhr.status === 413) {
+                showErrors({ _form: ['حجم الملفات المرفوعة أكبر من المسموح على السيرفر. قلل عدد/حجم الصور أو الفيديوهات وجرب تاني.'] });
             } else {
-                alert('Upload failed. Please check required fields.');
-                document.getElementById('submitBtn').disabled = false;
+                showErrors({ _form: ['حصل خطأ في السيرفر (' + xhr.status + '). جرب تاني أو كلم الدعم الفني.'] });
             }
         };
+        xhr.onerror = () => {
+            resetUploadUi();
+            showErrors({ _form: ['انقطع الاتصال أثناء الرفع. اتأكد من النت وجرب تاني.'] });
+        };
         xhr.open(this.method, this.action);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         xhr.send(new FormData(this));
     });
 </script>

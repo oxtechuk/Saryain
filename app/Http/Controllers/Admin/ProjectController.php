@@ -183,7 +183,7 @@ class ProjectController extends Controller
             'video_files.*' => ['nullable', 'mimetypes:video/mp4,video/webm,video/quicktime,video/x-msvideo', 'max:102400'],
             'video_embed_url' => ['nullable', 'url', 'max:500'],
             'video_embed_title' => ['nullable', 'string', 'max:200'],
-        ]);
+        ], $this->validationMessages(), $this->validationAttributes());
 
         return [
             'slug' => $validated['slug'] ?? null,
@@ -207,6 +207,74 @@ class ProjectController extends Controller
             'system' => ['en' => $validated['system_en'] ?? '', 'ar' => $validated['system_ar'] ?? ($validated['system_en'] ?? '')],
             'solution' => ['en' => $validated['solution_en'] ?? '', 'ar' => $validated['solution_ar'] ?? ($validated['solution_en'] ?? '')],
             'standards' => ['en' => $validated['standards_en'] ?? '', 'ar' => $validated['standards_ar'] ?? ($validated['standards_en'] ?? '')],
+        ];
+    }
+
+    /**
+     * Arabic validation messages so the admin can see exactly what is missing or wrong.
+     *
+     * @return array<string, string>
+     */
+    protected function validationMessages(): array
+    {
+        return [
+            'required' => 'ناقص — حقل «:attribute» مطلوب لازم تملاه.',
+            'string' => 'حقل «:attribute» لازم يكون نص.',
+            'integer' => 'حقل «:attribute» لازم يكون رقم صحيح.',
+            'numeric' => 'حقل «:attribute» لازم يكون رقم.',
+            'in' => 'القيمة المختارة في «:attribute» غير صحيحة.',
+            'url' => 'حقل «:attribute» لازم يكون رابط صحيح يبدأ بـ https://',
+            'image' => 'الملف في «:attribute» لازم يكون صورة (JPG / PNG / WebP).',
+            'mimetypes' => 'الملف في «:attribute» لازم يكون فيديو MP4 / WebM / MOV.',
+            'between.numeric' => 'حقل «:attribute» لازم يكون بين :min و :max.',
+            'min.numeric' => 'حقل «:attribute» لازم يكون :min أو أكثر.',
+            'max.numeric' => 'حقل «:attribute» لازم يكون :max أو أقل.',
+            'max.string' => 'حقل «:attribute» أطول من المسموح (:max حرف كحد أقصى).',
+            'max.file' => 'الملف في «:attribute» حجمه كبير (الحد الأقصى :max كيلوبايت).',
+        ];
+    }
+
+    /**
+     * Human-readable field names used inside validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'slug' => 'Slug',
+            'category' => 'Category / التصنيف',
+            'status' => 'Status / الحالة',
+            'year' => 'Year / السنة',
+            'emirate' => 'Emirate / الإمارة',
+            'lat' => 'Latitude / خط العرض',
+            'lng' => 'Longitude / خط الطول',
+            'capacity' => 'Capacity / القدرة',
+            'client_name' => 'Client Name / اسم العميل',
+            'title_en' => 'Title (EN) / العنوان بالإنجليزي',
+            'title_ar' => 'Title (AR) / العنوان بالعربي',
+            'summary_en' => 'Summary (EN) / الملخص بالإنجليزي',
+            'summary_ar' => 'Summary (AR) / الملخص بالعربي',
+            'description_en' => 'Description (EN) / الوصف بالإنجليزي',
+            'description_ar' => 'Description (AR) / الوصف بالعربي',
+            'city_en' => 'City (EN) / المدينة بالإنجليزي',
+            'city_ar' => 'City (AR) / المدينة بالعربي',
+            'type_en' => 'Type (EN)',
+            'type_ar' => 'Type (AR)',
+            'scope_en' => 'Scope (EN)',
+            'scope_ar' => 'Scope (AR)',
+            'system_en' => 'System (EN)',
+            'system_ar' => 'System (AR)',
+            'solution_en' => 'Solution (EN)',
+            'solution_ar' => 'Solution (AR)',
+            'standards_en' => 'Standards (EN)',
+            'standards_ar' => 'Standards (AR)',
+            'cover_file' => 'Cover Image / صورة الغلاف',
+            'cover_url' => 'Cover Image URL / رابط صورة الغلاف',
+            'gallery_files.*' => 'Gallery Photos / صور المعرض',
+            'video_files.*' => 'Videos / الفيديوهات',
+            'video_embed_url' => 'Video URL / رابط الفيديو',
+            'video_embed_title' => 'Video Title / عنوان الفيديو',
         ];
     }
 
